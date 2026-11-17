@@ -27,29 +27,34 @@
 
 ## 条件と、コードからの手がかり
 
-Starter の項目の「前提」で使う id。id は `guide/data/conditions.yml` に合わせている。`guide/` にまだない id には「（このスキルだけ）」と書いた。
+条件は、[Starter の項目](starter-items.md)の「前提」から作っている。項目が当てはまるかを決めるもの（表の上側）と、どの項目が当てはまるかは変えないが、守るものの重みと優先順位を変えるもの（表の下側）の 2 種類を置く。項目を足したり変えたりしたら、この表も見直す。
 
-手がかりが当たっても「当てはまりそう」と提案するだけにし、オーナーに確かめる。`pii` と `admin` は必ず聞く。
+手がかりは、見つけやすい例を挙げただけで、網羅していない。
 
-| id | 意味 | 手がかり |
-|---|---|---|
-| `public` | 公開リポジトリ | `gh repo view --json visibility` |
-| `org` | GitHub の organization で管理している | `gh api users/<owner> --jq .type` が `Organization` |
-| `team` | 複数人で開発している | `gh api repos/<o>/<r>/contributors --jq length`。オーナーにも聞く |
-| `actions` | GitHub Actions を使っている | `.github/workflows/` |
-| `deps` | 外部のパッケージを使っている | `package.json`・`requirements*.txt`・`pyproject.toml`・`go.mod` など |
-| `db` | データベースにクエリを投げている | 依存の pg・mysql・prisma・drizzle・sqlalchemy、`DATABASE_URL` という名前の環境変数 |
-| `frontend` | 画面に値を出す（HTML を作る） | React・Vue・Svelte・テンプレートエンジン |
-| `admin`（このスキルだけ） | 組織内向けの画面や管理画面がある | `/admin` などのルート、管理用の画面 |
-| `container`（このスキルだけ） | コンテナで動かしている | `Dockerfile`・`compose.yaml` |
-| `publish` | パッケージや配布物を公開している | `package.json` に `private: true` がない、`pyproject.toml` の公開設定、公開の workflow、GitHub Releases |
-| `deploy` | ホスティングやクラウドにデプロイしている | `vercel.json`・`netlify.toml`・`fly.toml`、デプロイの workflow |
-| `firebase` | Firebase を使っている | `firebase.json`・`firestore.rules`・`storage.rules`、firebase の SDK |
-| `supabase` | Supabase を使っている | `supabase/` ディレクトリ、supabase の SDK、`SUPABASE_URL` という名前の環境変数 |
-| `ai` | 利用者が使う生成 AI の機能がある | openai・@anthropic-ai/sdk・ai（Vercel AI SDK）・langchain などの依存と、それを呼ぶ API のルート |
-| `paidapi` | 従量課金の API やクラウドを使っている | 地図・生成 AI・メール送信の SDK、クラウドの SDK。オーナーにも聞く |
-| `domain` | 公式サイトや独自ドメインの Web がある | README や `package.json` の `homepage` のドメイン |
-| `pii` | 氏名や連絡先などの個人情報を扱う | コードからは決めない。必ず聞く |
-| `sensitive` | 健康・福祉・子どもなど、特に配慮が必要な情報を扱う | コードからは決めない。`pii` のあとで聞く |
+- 手がかりが当たっても「当てはまりそう」と提案するだけにし、オーナーに確かめる
+- **手がかりが見つからないことを、当てはまらない理由にしない。** 当てはまらないと決めるのは、オーナーが答えたときだけにする
+- 表にない技術やサービスを見つけたら、どの条件に近いかを考えて、オーナーに確かめる
+
+| id | 意味 | 手がかりの例 | 使う項目 |
+|---|---|---|---|
+| `public` | 公開リポジトリ | `gh repo view --json visibility` | No.3・13 |
+| `org` | GitHub の organization で管理している | `gh api users/<owner> --jq .type` が `Organization` | No.15・16（確かめ方が変わる） |
+| `team` | 複数人で開発している | `gh api repos/<o>/<r>/contributors --jq length`。オーナーにも聞く | No.2（PR を必須にするか） |
+| `actions` | CI/CD を使っている（GitHub Actions など） | `.github/workflows/`。ほかの CI はオーナーに聞く | No.9・10・11 |
+| `deps` | 外部のパッケージを使っている | `package.json`・`requirements*.txt`・`pyproject.toml`・`go.mod`・`Gemfile`・`composer.json` など | No.7・8・9 |
+| `container` | コンテナで動かしている | `Dockerfile`・`compose.yaml` | No.9 |
+| `db` | データベースにクエリを投げている | 依存の pg・mysql・sqlite・prisma・drizzle・sqlalchemy、`DATABASE_URL` という名前の環境変数 | No.5 |
+| `frontend` | 画面に値を出す（HTML を作る） | React・Vue・Svelte、サーバー側のテンプレートエンジン | No.4 |
+| `admin` | 組織内向けの画面や管理画面がある | `/admin` などのルート、管理用の画面。CMS の管理画面も含む | No.17 |
+| `publish` | パッケージや配布物を公開している | `package.json` に `private: true` がない、`pyproject.toml` の公開設定、公開の workflow、GitHub Releases | No.12 |
+| `deploy` | ホスティングやクラウドにデプロイしている | `vercel.json`・`netlify.toml`・`fly.toml`、デプロイの workflow | No.12 |
+| `baas` | サーバーレスや BaaS で、データの読み書きの権限を自分で設定している | Firebase（`firebase.json`・`firestore.rules`・`storage.rules`）、Supabase（`supabase/`、`SUPABASE_URL`）、そのほかの BaaS の SDK | No.18 |
+| `ai` | 利用者が使う生成 AI の機能がある | openai・@anthropic-ai/sdk・ai（Vercel AI SDK）・langchain などの依存と、それを呼ぶ API のルート | No.20 |
+| `paidapi` | 従量課金の API やクラウドを使っている | 地図・生成 AI・メール送信・クラウドの SDK、`*_API_KEY` という名前の環境変数。オーナーにも聞く | No.20・21 |
+| `domain` | 公式サイトや独自ドメインの Web がある | README や `package.json` の `homepage` のドメイン | No.19 |
+| `pii` | 氏名や連絡先などの個人情報を扱う | フォームやテーブルの項目名（name・email・phone・address など）。コードからは決めず、必ず聞く | 優先順位（漏れたときの影響が大きくなる） |
+| `sensitive` | 健康・福祉・子どもなど、特に配慮が必要な情報を扱う | コードからは決めない。`pii` のあとで必ず聞く | 優先順位（漏れたときの影響がさらに大きくなる） |
 
 環境変数は `.env.example` などの名前だけを見る。`.env` の中身は読まない。
+
+`pii` と `sensitive` が当てはまるときは、データに触れる項目（No.1・2・15・16・17・18 など）の優先順位を上げる。

@@ -23,6 +23,10 @@ conditions:                    # conditions.md の条件の id
     value: true
     basis: inferred            # inferred（コードから推測し、オーナーが確認）| answered（オーナーの答え）
     evidence: .github/workflows/ci.yml
+  - id: admin
+    value: true
+    basis: answered
+    evidence: interview q3
   - id: pii
     value: true
     basis: answered
