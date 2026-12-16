@@ -39,5 +39,6 @@ https://github.com/codeforjapan/code4security/tree/<タグ>/agent/security-check
 
 ## 直すとき
 
-- 項目を足したり変えたりするときは、[#21](https://github.com/codeforjapan/code4security/issues/21) で決めてから `references/starter-items.md` を直します
+- 項目を足したり変えたりするときは、[#21](https://github.com/codeforjapan/code4security/issues/21) で決めてから、`references/starter-items.md`（目次）と `references/items/` の項目のファイルを直します
+- 項目ごとの手順は `references/items/<No.>-<ID>.md` に 1 項目 1 ファイルで書きます。見出しは [01-secrets.md](security-checkup/references/items/01-secrets.md) にそろえます（何を守るか・前提・済みの条件・確かめ方・判定・見つかったとき・満たす方法の例・シビックテックで気をつけること。「見つかったとき」は要る項目だけ）
 - `SKILL.md` の frontmatter には、Agent Skills の仕様にある欄だけを書きます。特定のエージェントだけが読む欄は書きません（[ADR 0004](../docs/adr/0004-repo-role-and-distribution.md)）
