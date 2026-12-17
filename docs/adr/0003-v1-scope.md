@@ -79,7 +79,7 @@ GitHub 以外（Slack・Google Workspace・Notion・独自ドメインなど）�
 
 ## 今後の方向性
 
-- v1 のあとに、トリアージの運用、診断エンジンの扱い、Viewer の作り直し（`project.yml` を読み込んで表示するなど）、他人の OSS を見て回る取り組みを検討する。トリアージは v1 の次に優先する
+- v1 のあとに、トリアージの運用、診断エンジンの扱い、Viewer の作り直し（`.code4security/` の点検の結果を読み込んで表示するなど）、他人の OSS を見て回る取り組みを検討する。トリアージは v1 の次に優先する
 - イベントで導入にかかった時間と、詰まった場所を記録し、v1 の範囲を見直す材料にする
 
 ## 参考
@@ -93,3 +93,7 @@ GitHub 以外（Slack・Google Workspace・Notion・独自ドメインなど）�
 - v1 をコーディングエージェント前提にし、Claude Code・Codex・Cursor・GitHub Copilot で最後まで試すことを「決定」に、その理由を「根拠」に足した（[#5](https://github.com/codeforjapan/code4security/issues/5)、2026-10-30 の打ち合わせ）
 - CLI（設計も残さない）・診断エンジン・トリアージ・OWASP / IPA との対応表を「v1 に含めないもの」に入れ、理由を「根拠」に足した（[#8](https://github.com/codeforjapan/code4security/issues/8)、2026-10-30 の打ち合わせ）
 - `agent/` を対策ごとの Markdown にし、plugin・skill・MCP サーバーを「v1 に含めないもの」に入れた（[#11](https://github.com/codeforjapan/code4security/issues/11)、2026-10-30 の打ち合わせ）
+
+## 修正履歴（2026-12-17）
+
+- 今後の方向性の Viewer が読み込むものを、`project.yml` から `.code4security/` の点検の結果に直した。利用者側に残すファイルを、人が読む README.md・ToDo のファイルに変えたため（[ADR 0005](0005-schema-v2-and-project-state.md)）

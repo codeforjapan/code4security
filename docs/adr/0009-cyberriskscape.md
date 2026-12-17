@@ -31,7 +31,7 @@ v1（[ADR 0003](0003-v1-scope.md)）の 2 段階目では、点検表から脅�
 
 1. **v1 の脅威モデルは、自前の軽い仕組みのまま作る**（ADR 0005 の `threats.yml` と `threat-model.md`）。構成図を描かなくても、点検表の答えから作れることを優先する
 2. **`threat-model.md` の構造を、CyberRiskScape が書き出す `THREAT_MODEL.md` の構造に合わせる**（System context・Assets・Entry points & trust boundaries・Threats・Deprioritized・Open questions・Provenance・Recommended mitigations）。脅威表の `status` の値（`mitigated`・`partially_mitigated`・`risk_accepted`・`unmitigated`）も合わせる
-3. **項目の状態の呼び方を、CyberRiskScape のチェックリストに近づける**。`project.yml` の状態（済み・未着手・対象外・リスクを受け入れる）と、その対応表を ADR 0005 に足す
+3. **項目の状態の呼び方を、CyberRiskScape のチェックリストに近づける**。点検の結果に書く項目の状態（済み・未着手・対象外・リスクを受け入れる）と、その対応表を ADR 0005 に足す
 4. **構成が込み入ったプロジェクトには、CyberRiskScape を「次の段階」として案内する**。目安は、AI エージェントや LLM を組み込んでいる、外部のサービスとの連携が多い、など。plugin の skill から案内し、v1 では plugin に CyberRiskScape を組み込まない
 5. 作者に連絡し、連携の形（項目と脅威ルールの対応づけ、npm での公開など）を相談する
 
@@ -58,7 +58,7 @@ v1（[ADR 0003](0003-v1-scope.md)）の 2 段階目では、点検表から脅�
 - `THREAT_MODEL.md` の構造は他のプロジェクトの取り決めで、変わる可能性がある
   - 緩和策: どの版に合わせたかを `threat-model.md` の Provenance に書く。変わったときは CyberRiskScape の書き出しを参考に追いかける
 - 「次の段階」として案内しても、移る手順がなければ使われない
-  - 緩和策: 作者と相談し、`project.yml` の条件から CyberRiskScape の構成図の下書きを作れるかを検討する（CyberRiskScape の MCP サーバーは構成図の更新を受け付ける）
+  - 緩和策: 作者と相談し、点検の結果の README.md に書いた運用の形と条件から CyberRiskScape の構成図の下書きを作れるかを検討する（CyberRiskScape の MCP サーバーは構成図の更新を受け付ける）
 
 ## 代替案
 

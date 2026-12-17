@@ -24,7 +24,7 @@ body:
     attributes:
       label: 気になったこと
       description: どこで、何が、どう困るか。書かれている箇所は、引用してもらえると読みやすくなります。
-      placeholder: ADR 0005 は project.yml を既定で .gitignore に入れるとしていますが、ADR 0007 では毎週の checker は「clone して読むだけ」です。このままだと、checker が project.yml を読めないように見えます。
+      placeholder: ADR 0005 は点検の結果（.code4security/）を既定で .gitignore に入れるとしていますが、ADR 0007 では毎週の checker は「clone して読むだけ」です。このままだと、checker が点検の結果を読めないように見えます。
     validations:
       required: true
   - type: textarea

@@ -68,7 +68,7 @@ first-security-checkup では、項目データを YAML で書き、`export.js` 
 
 - [ADR 0001](0001-implementation-language.md) で Python にそろえることになった場合は、Zod を Pydantic に置き換えてこの ADR を直す（YAML で書き、JSON Schema を書き出す方針は変えない）
 - スキーマ v2 の定義を Zod で書くところから始め、`export.js` の確認を置き換える
-- `project.yml`（利用者側のファイル）のスキーマも、同じ形で定義して配る
+- 利用者側のファイル（`.code4security/`）は人が読む Markdown なので、スキーマは定義しない（[ADR 0005](0005-schema-v2-and-project-state.md)）。ToDo のファイルに機械が読める欄を足すときは、同じ形で定義して配る
 - スキーマ定義の変更が多くなったら、`schema_version` を上げるときの移行スクリプトを用意する
 
 ## 参考

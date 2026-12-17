@@ -41,13 +41,13 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 | `verify: gh-api` | ○ | ○（`gh` の認証を使う） |
 | `verify: command` | ×（対象のコードを実行しない） | ○（オーナーに見せて承認をもらってから） |
 | `verify: ask` | × | ○（エージェントがオーナーに聞く） |
-| 結果の出し先 | 非公開リポジトリの Issue | JSON（エージェントが `project.yml` を更新する）と、人向けの表示 |
+| 結果の出し先 | 非公開リポジトリの Issue | JSON（エージェントが `.code4security/` の ToDo と索引の状態を直す）と、人向けの表示 |
 
 定期実行の列は、checker を TypeScript に移し終えたあとの形。それまでは、定期実行の checker は今の検知のまま動き、`verify` は使わない（[ADR 0001](0001-implementation-language.md)）。
 
 ### 3. 結果の形を 1 つにそろえる
 
-どちらの起動ルートも、項目 ID ごとに `pass` / `fail` / `unknown`（調べられなかった）と根拠を返す。Issue の起票と `project.yml` の更新は、この結果を受け取る側の仕事にする。
+どちらの起動ルートも、項目 ID ごとに `pass` / `fail` / `unknown`（調べられなかった）と根拠を返す。Issue の起票と、`.code4security/` の ToDo の状態を直すことは、この結果を受け取る側の仕事にする。
 
 ### 4. 手元のルートは、plugin の MCP サーバーのツールにする
 
@@ -91,6 +91,7 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 - PR 時に、変更が項目を外していないか（例: `permissions` の削除）を確かめる需要が出てきたら、3 つ目の起動ルートとして検討する
 - 一般の業務の点検（Slack・Google Drive など）に広げるときは、同じ MCP サーバーにツールを足す。Claude のチャットのように手元の MCP サーバーを使えない場所にも対応するなら、リモートの MCP サーバーを作らない方針（[ADR 0004](0004-repo-role-and-distribution.md)）を見直す
 - 人が MCP を使わずに手元で確かめたい需要が出てきたら、同じ処理を呼ぶ CLI を検討する
+- `.code4security/` の ToDo は人が読む Markdown で、機械が読める状態の欄を持たない（[ADR 0005](0005-schema-v2-and-project-state.md)）。確かめた結果を ToDo に自動で反映したくなったら、front matter などの欄を足すかを決める
 
 ## 参考
 
