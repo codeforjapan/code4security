@@ -1,81 +1,133 @@
 # 出力の形
 
-どちらのファイルも、点検したプロジェクトの `.code4security/` に置く。中身は未対策の穴の一覧なので、既定で `.gitignore` に入れる。
+点検したプロジェクトの `.code4security/` に、次のファイルを置く。中身は未対策の穴の一覧なので、既定で `.gitignore` に入れる。
 
-## `.code4security/project.yml`
-
-```yaml
-starter:
-  source: Code for Security の Starter（21 項目、2026-11-17 時点）
-  version: <このスキルを読んだ版（タグかコミット）>
-checked_at: '2026-11-17'
-agent: <使ったエージェントとモデル>
-repo: <o>/<r>@<コミット>
-
-modes:                         # 運用の形。1 つなら 1 行
-  - id: local
-    label: 自分の PC だけで使う
-  - id: internet
-    label: インターネットに公開する
-
-conditions:                    # conditions.md の条件の id
-  - id: actions
-    value: true
-    basis: inferred            # inferred（コードから推測し、オーナーが確認）| answered（オーナーの答え）
-    evidence: .github/workflows/ci.yml
-  - id: admin
-    value: true
-    basis: answered
-    evidence: interview q3
-  - id: pii
-    value: true
-    basis: answered
-    evidence: interview q2
-
-items:                         # Starter の項目。id は starter-items.md の ID
-  - id: repo-protection
-    status: partial            # done | partial | todo | na | accepted | unknown
-    modes: [all]               # all か、modes の id
-    threats: [repo-tamper]
-    evidence: gh api repos/<o>/<r>/rules/branches/main → 削除の禁止だけ（2026-11-17）
-    to_confirm: force push の禁止を足すか
-  - id: admin-mfa
-    status: unknown
-    modes: [all]
-    threats: [account-takeover]
-    evidence: オーナーが「分からない」と回答（q9）
-    to_confirm: ホスティングの管理者が二段階認証を使っているか、運営の担当者に確かめる
-
-extra_measures:                # Starter の項目の外の対策
-  - id: x-report-visibility
-    title: 限定公開のレポートを、ログインした人だけが見られるようにする
-    modes: [internet]
-    threats: [report-exposure]
-    status: unknown
-    out_of_scope: false        # true: セキュリティの点検の範囲の外（AI の分析結果の正しさなど）
-
-priorities:                    # フェーズ 3 の結果。上から順に
-  - ref: repo-protection       # 項目の ID か extra_measures の id
-    reason: 影響が大きく、設定 1 回で済む
-    effort: small              # small | medium | large
-
-interview:                     # 質問と答えは、そのままの文面で残す
-  - id: q1
-    question: このソフトウェアは、自分の PC だけで使う、組織の中で共有する、インターネットに公開する、のどれを想定しますか？
-    answer: 複数の使い方を想定
-    affected: [modes, threats.report-exposure]
+```
+.code4security/
+  README.md          # 生成したファイルの説明と、ToDo の索引（優先度の順）
+  threat-model.md    # 脅威モデル
+  todo/
+    <ID>.md          # 対策 1 つにつき 1 ファイル
 ```
 
-状態と CyberRiskScape の `status` の対応（[ADR 0009](https://github.com/codeforjapan/code4security/blob/main/docs/adr/0009-cyberriskscape.md)）:
+オーナーは README.md の索引を上から見て、ToDo を 1 つずつ片づけていく。どのファイルも、人が読むことだけを考えて書く。
 
-| project.yml | threat-model.md |
+## 状態の呼び方
+
+状態は、済み・一部済み・未着手・対象外・リスクを受け入れる・未確認、の 6 つ。threat-model.md の `status` は、CyberRiskScape の呼び方に合わせる（[ADR 0009](https://github.com/codeforjapan/code4security/blob/main/docs/adr/0009-cyberriskscape.md)）。
+
+| 状態 | threat-model.md の status |
 |---|---|
-| `done` | `mitigated` |
-| `partial`、または一部の運用の形だけ `done` | `partially_mitigated` |
-| `accepted` | `risk_accepted` |
-| `todo` | `unmitigated` |
-| `na` | （脅威の表に載せない） |
-| `unknown` | `unmitigated`（Open questions にも書く） |
+| 済み | `mitigated` |
+| 一部済み、または一部の運用の形だけ済み | `partially_mitigated` |
+| リスクを受け入れる | `risk_accepted` |
+| 未着手 | `unmitigated` |
+| 対象外 | （脅威の表に載せない） |
+| 未確認 | `unmitigated`（Open questions にも書く） |
+
+## `.code4security/README.md`
+
+```markdown
+# セキュリティ点検の結果
+
+<プロジェクト名> を、Code for Security の Starter（21 項目）で点検した結果です。
+中身は、まだ対策していない穴の一覧です。公開の場所に置かないでください。
+
+- 点検した日: 2026-11-17
+- リポジトリ: <o>/<r>@<コミット>
+- Starter の版: <このスキルを読んだ版（タグかコミット）>
+- 点検したエージェント: <エージェントとモデル>
+
+## 進め方
+
+下の「ToDo」を上から順に片づけます。1 つ終わったら、その ToDo のファイルの「状態」を「済み」にし、この表の状態も直します。
+
+## ToDo
+
+優先度の高いものから順に並べています。
+
+| 順 | 優先度 | ToDo | Starter の項目 | 作業の量 | 状態 |
+|---|---|---|---|---|---|
+| 1 | 高 | [main ブランチを守る](todo/repo-protection.md) | repo-protection | 小 | 一部済み |
+| 2 | 高 | [限定公開のレポートを、ログインした人だけが見られるようにする](todo/x-report-visibility.md) | 独自 | 中 | 未確認 |
+| … | | | | | |
+
+## ファイルの説明
+
+- `README.md`: このファイル。ToDo の索引と、点検の記録
+- `threat-model.md`: 守るもの、想定する脅威、その根拠。ToDo の「なぜやるか」のもとになる
+- `todo/`: 対策 1 つにつき 1 ファイル。やること、済んだかの確かめ方を書いている
+
+## Starter の項目の状態
+
+21 項目すべてを載せる。ToDo にしなかった項目（済み・対象外・リスクを受け入れる）は、ここで理由を確かめられる。
+
+| ID | 項目 | 状態 | 運用の形 | 根拠・理由 | ToDo |
+|---|---|---|---|---|---|
+| repo-protection | … | 一部済み | すべて | gh api … → 削除の禁止だけ（2026-11-17） | [リンク](todo/repo-protection.md) |
+| supabase-rls | … | 対象外 | — | Supabase を使っていない（条件 supabase） | — |
+
+## 点検の記録
+
+### 運用の形
+
+- local: 自分の PC だけで使う
+- internet: インターネットに公開する
+
+### 当てはまる条件
+
+| 条件 | 当てはまるか | 根拠 |
+|---|---|---|
+| actions | はい | 推測（.github/workflows/ci.yml）、オーナーが確認 |
+| pii | はい | オーナーの答え（q2） |
+
+### 質問と答え
+
+質問と答えは、そのままの文面で残す。
+
+- **q1** このソフトウェアは、自分の PC だけで使う、組織の中で共有する、インターネットに公開する、のどれを想定しますか？
+  - 答え: 複数の使い方を想定
+  - 変わった判断: 運用の形、脅威 report-exposure
+```
+
+- 条件の ID は [conditions.md](conditions.md)、項目の ID は [starter-items.md](starter-items.md) のものを使う
+- 根拠には、推測（コードから推測し、オーナーが確認した）か、オーナーの答えかを書く
+
+## `.code4security/todo/<ID>.md`
+
+フェーズ 3 で並べた対策を、すべて 1 つずつファイルにする。ファイル名は、Starter の項目なら項目の ID、項目の外の対策なら `x-` で始まる短い英語の ID にする。順番は README.md の索引で示し、ファイル名には入れない。
+
+セキュリティの点検の範囲の外のこと（AI の分析結果の正しさなど）は ToDo にせず、threat-model.md の Deprioritized に書く。
+
+```markdown
+# main ブランチを守る
+
+- 優先度: 高
+- 状態: 一部済み
+- 作業の量: 小
+- Starter の項目: repo-protection（項目の外なら「独自」）
+- 運用の形: すべて
+
+## なぜやるか
+
+守るもの、防ぐ脅威（threat-model.md の脅威の ID）、優先する理由。
+
+## 今の状態
+
+確かめたことと、その根拠（コマンドと結果、ファイルの場所、オーナーの答え）。事実・推測・未確認を分けて書く。
+
+## やること
+
+満たす方法の例を、取りかかる順に書く。同じ穴を塞ぐ方法がいくつかあれば、重ねてよいと書く。
+
+## まだ確かめること
+
+取りかかる前に、誰に何を確かめるか。なければ「なし」。
+
+## 済んだかの確かめ方
+
+項目のファイルの「確かめ方」と「判定」をもとに、オーナーが自分で確かめられるように書く。
+```
 
 ## `.code4security/threat-model.md`
 
@@ -109,5 +161,5 @@ Starter の項目の外の脅威は、「対応する Starter の項目」を「
 点検した日、リポジトリのコミット、使った Starter の版、エージェントとモデル、質問の数、合わせた THREAT_MODEL.md の版。
 
 ## Recommended mitigations
-フェーズ 3 の優先順位の表（内容・項目 ID・守るもの・防ぐ脅威・運用の形・状態・理由・作業の量・まだ確かめること・満たす方法の例）。
+ToDo の一覧（優先度・ToDo のファイルへのリンク・防ぐ脅威の ID）。中身は ToDo のファイルに書き、ここでは繰り返さない。
 ```
