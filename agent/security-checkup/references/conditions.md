@@ -12,7 +12,7 @@
 | 4 | 外部サービスへの送信 | 「入力されたデータを、OpenAI などの外部の AI サービスに送る使い方はありますか？」 | データの外部への送信と、費用の脅威。条件 `ai`・`paidapi` |
 | 5 | 入力する人 | 「データを入れるのは、運営する人だけですか、誰でも入れられますか？」 | 大量の投稿やなりすましの脅威 |
 | 6 | 結果の使われ方 | 「出力は、決定に直接使われますか、参考資料として使われますか？」 | 出力が誤っていたときの影響の大きさ |
-| 7 | 体制 | 「開発しているのは何人ですか？ GitHub の organization で管理していますか？ メンバーはよく入れ替わりますか？」 | 条件 `org`・`team`。リポジトリの守りで PR を必須にするか。前の担当者のキーやアカウントが残る脅威 |
+| 7 | 体制 | 「開発しているのは何人ですか？ GitHub の organization（GitLab ならグループ）で管理していますか？ メンバーはよく入れ替わりますか？」 | 条件 `org`・`team`。リポジトリの守りで PR を必須にするか。前の担当者のキーやアカウントが残る脅威 |
 | 8 | いちばん困ること | 「このプロジェクトで、起きたらいちばん困ることは何ですか？」 | 資産の重みづけ。ほかの質問で拾えないものを拾う |
 
 8 は、ほかで決まらなかったときの締めに使う。オーナーの答えが、こちらの整理と違う資産を指すことがある。
@@ -23,7 +23,7 @@
 - 「〜の脅威を想定しますか？」とは聞かない。オーナーが知っている事実（誰が使うか、何を入れるか）を聞き、脅威はこちらで考える
 - 一度の答えで決まらなければ、追加で聞く（例：「限られた相手に共有する」→「URL を知っていれば見られる形ですか、ログインした人だけですか？」）
 - オーナーの答えが「要件」なのか、「今の実装でそうなっている」なのかを区別する。区別できないときは聞く
-- Starter の項目の「オーナーに聞く」質問は、フェーズ 2 でまとめて聞く。フェーズ 1 の 10 問には数えない
+- Starter の項目の「オーナーに聞く」質問は、フェーズ 2 でまとめて聞く。フェーズ 1 の質問とは分ける
 
 ## 条件と、コードからの手がかり
 
@@ -38,9 +38,9 @@
 | id | 意味 | 手がかりの例 | 使う項目 |
 |---|---|---|---|
 | `public` | 公開リポジトリ | `gh repo view --json visibility` | No.3・13 |
-| `org` | GitHub の organization で管理している | `gh api users/<owner> --jq .type` が `Organization` | No.15・16（確かめ方が変わる） |
+| `org` | GitHub の organization（GitLab ならグループ）で管理している | `gh api users/<owner> --jq .type` が `Organization`。GitLab なら `glab api namespaces/<owner>` の `kind` が `group` | No.15・16（確かめ方が変わる） |
 | `team` | 複数人で開発している | `gh api repos/<o>/<r>/contributors --jq length`。オーナーにも聞く | No.2（PR を必須にするか） |
-| `actions` | CI/CD を使っている（GitHub Actions など） | `.github/workflows/`。ほかの CI はオーナーに聞く | No.9・10・11 |
+| `actions` | CI/CD を使っている（GitHub Actions など） | `.github/workflows/`、GitLab なら `.gitlab-ci.yml`。ほかの CI はオーナーに聞く | No.9・10・11 |
 | `deps` | 外部のパッケージを使っている | `package.json`・`requirements*.txt`・`pyproject.toml`・`go.mod`・`Gemfile`・`composer.json` など | No.7・8・9 |
 | `container` | コンテナで動かしている | `Dockerfile`・`compose.yaml` | No.9 |
 | `db` | データベースにクエリを投げている | 依存の pg・mysql・sqlite・prisma・drizzle・sqlalchemy、`DATABASE_URL` という名前の環境変数 | No.5 |
@@ -49,7 +49,7 @@
 | `publish` | パッケージや配布物を公開している | `package.json` に `private: true` がない、`pyproject.toml` の公開設定、公開の workflow、GitHub Releases | No.12 |
 | `deploy` | ホスティングやクラウドにデプロイしている | `vercel.json`・`netlify.toml`・`fly.toml`、デプロイの workflow | No.12 |
 | `baas` | サーバーレスや BaaS で、データの読み書きの権限を自分で設定している | Firebase（`firebase.json`・`firestore.rules`・`storage.rules`）、Supabase（`supabase/`、`SUPABASE_URL`）、そのほかの BaaS の SDK | No.18 |
-| `ai` | 利用者が使う生成 AI の機能がある | openai・@anthropic-ai/sdk・ai（Vercel AI SDK）・langchain などの依存と、それを呼ぶ API のルート | No.20 |
+| `ai` | 利用者が使う生成 AI の機能がある | openai・@anthropic-ai/sdk・ai（Vercel AI SDK）・OpenRouter・langchain などの依存や、AI の API の URL と、それを呼ぶ API のルート（[No.20 の確かめ方](items/20-usage-limits.md#確かめ方)） | No.20 |
 | `paidapi` | 従量課金の API やクラウドを使っている | 地図・生成 AI・メール送信・クラウドの SDK、`*_API_KEY` という名前の環境変数。オーナーにも聞く | No.20・21 |
 | `domain` | 公式サイトや独自ドメインの Web がある | README や `package.json` の `homepage` のドメイン | No.19 |
 | `pii` | 氏名や連絡先などの個人情報を扱う | フォームやテーブルの項目名（name・email・phone・address など）。コードからは決めず、必ず聞く | 優先順位（漏れたときの影響が大きくなる） |
