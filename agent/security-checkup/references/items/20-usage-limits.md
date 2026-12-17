@@ -27,11 +27,23 @@ No.21 は、キーそのものが漏れたり、持ち主が分からなくな�
 
 ## 確かめ方
 
-1. `ai` なら、AI を呼んでいる箇所と、そこに至る API のルートを探す
-   ```sh
-   grep -rnlE "from ['\"](openai|@anthropic-ai/sdk|ai|@ai-sdk/[a-z-]+|@google/genai|@google/generative-ai|langchain|@langchain/[a-z-]+)['\"]|^\s*(import|from) (openai|anthropic|google\.genai|langchain)" \
-     --exclude-dir={node_modules,.next,dist,build,.git,.venv} .
-   ```
+1. `ai` なら、AI を呼んでいる箇所と、そこに至る API のルートを探す。SDK を使わずに HTTP で直接呼ぶこともあるので、次の 3 つで探す
+   - SDK の読み込み（JavaScript・TypeScript と Python）
+     ```sh
+     grep -rnlE "(from |require\()['\"](openai|@anthropic-ai/sdk|ai|@ai-sdk/[a-z-]+|@openrouter/[a-z-]+|@google/genai|@google/generative-ai|@google-cloud/vertexai|@mistralai/mistralai|cohere-ai|groq-sdk|together-ai|replicate|@huggingface/inference|@aws-sdk/client-bedrock-runtime|@azure/openai|ollama|langchain|@langchain/[a-z-]+|llamaindex)(/[^'\"]*)?['\"]|^\s*(import|from) (openai|anthropic|google\.genai|google\.generativeai|vertexai|mistralai|cohere|groq|together|replicate|huggingface_hub|litellm|ollama|langchain[a-z_]*|llama_index)\b|bedrock-runtime" \
+       --exclude-dir={node_modules,.next,dist,build,.git,.venv} .
+     ```
+   - API の URL（OpenRouter や、OpenAI の SDK で別のサービスにつなぐ使い方も拾う）
+     ```sh
+     grep -rnlE 'api\.openai\.com|openai\.azure\.com|api\.anthropic\.com|openrouter\.ai/api|generativelanguage\.googleapis\.com|aiplatform\.googleapis\.com|api\.mistral\.ai|api\.cohere\.(com|ai)|api\.groq\.com|api\.together\.(xyz|ai)|api\.deepseek\.com|api\.x\.ai|api\.perplexity\.ai|api\.replicate\.com|api-inference\.huggingface\.co|router\.huggingface\.co' \
+       --exclude-dir={node_modules,.next,dist,build,.git,.venv} .
+     ```
+   - キーの環境変数の名前。値は表示しないよう、`-o` で名前だけを出す。`.env` は読まない（`.env.example` などの見本は、開いて名前を見てよい）
+     ```sh
+     grep -rnoE --exclude='.env' --exclude='.env.*' '\b(OPENAI|AZURE_OPENAI|ANTHROPIC|OPENROUTER|GEMINI|GOOGLE_GENERATIVE_AI|MISTRAL|COHERE|GROQ|TOGETHER|DEEPSEEK|XAI|PERPLEXITY|REPLICATE|HF|HUGGINGFACE)_API_(KEY|TOKEN)\b' \
+       --exclude-dir={node_modules,.next,dist,build,.git,.venv} . | sort -u
+     ```
+   ここに挙げていないサービスもある。依存の定義（`package.json`・`requirements.txt`・`pyproject.toml` など）にも目を通し、AI のサービスらしいものがあればオーナーに聞く
 2. 1 で見つけたルートに、回数の制限かログインの要求がかかっているかを見る
    ```sh
    grep -rnlE 'ratelimit|rateLimit|rate_limit|@upstash/ratelimit|express-rate-limit|slowapi|limiter|turnstile|recaptcha|hcaptcha' \
