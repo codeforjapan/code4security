@@ -73,6 +73,32 @@ test("本文の Markdown を HTML にする", () => {
   assert.equal(markdown("- [ ] a\n- [x] b"), "<ul><li>☐ a</li><li>☑ b</li></ul>");
 });
 
+test("コードは、空行もタブもそのまま残す", () => {
+  const pre = (md) => markdown(md).match(/<pre>([^<]*)<\/pre>/)[1];
+  const list = "1. a\n   ```yaml\n   on:\n     push:\n\n\n   jobs:\n   ```\n\n2. b\n\n## 次";
+  assert.equal(pre(list), "on:\n  push:\n\n\njobs:");
+  assert.match(markdown(list), /<li>b<\/li><\/ol>\n<h3>次<\/h3>$/);
+  assert.equal(pre("```make\nall:\n\techo hi\n```"), "all:\n\techo hi");
+  assert.equal(pre("- a\n\t```make\n\tall:\n\t\techo hi\n\t```"), "all:\n\techo hi");
+  assert.equal(pre("- ```sh\n  x\n  ```"), "x");
+  assert.equal(markdown("- a\n\n\n  続き\n- b"), "<ul><li>a\n<p>続き</p></li><li>b</li></ul>");
+});
+
+test("行の中のコードを、太字・リンク・囲みのコードと取り違えない", () => {
+  assert.equal(markdown("[`x`](https://example.com/a)"), '<p><a href="https://example.com/a" rel="noreferrer"><code>x</code></a></p>');
+  assert.equal(markdown("**`a` を b**、**c**"), "<p><strong><code>a</code> を b</strong>、<strong>c</strong></p>");
+  assert.equal(markdown("`**a**` と `[b](https://example.com)`"), "<p><code>**a**</code> と <code>[b](https://example.com)</code></p>");
+  assert.equal(markdown("```gh api``` を動かす\n\n## 次"), "<p><code>gh api</code> を動かす</p>\n<h3>次</h3>");
+});
+
+test("引用符の中の引用符を読み、閉じ忘れは誤りにする", () => {
+  const t = ok(todo({ title: String.raw`"a \"b\" c"`, tracking: String.raw`["a \"b, c\" d", 'it''s', e]` }));
+  assert.equal(t.title, 'a "b" c');
+  assert.deepEqual(t.tracking, ['a "b, c" d', "it's", "e"]);
+  assert.equal(errorsOf(todo({ title: '"閉じ忘れ' })).length, 1);
+  assert.equal(errorsOf(todo({ tracking: '["a, b]' })).length, 1);
+});
+
 test("ToDo に書かれた HTML やスクリプトを動かさない", () => {
   const evil = '<img src=x onerror=alert(1)></script><script>alert(1)</script>';
   const html = render([ok(todo({ title: evil, owner: evil, tracking: '["[x](javascript:alert(1))"]' }, `${evil}\n\n[y](javascript:alert(1)) \`${evil}\`\n\n\`\`\`\n${evil}\n\`\`\``), 'a"><b>.md')], evil);

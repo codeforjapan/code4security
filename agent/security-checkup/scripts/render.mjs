@@ -48,7 +48,14 @@ export const LABELS = {
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const unquote = (s) => s.trim().replace(/^(["'])(.*)\1$/, "$2");
+// "…" の中の \" と、'…' の中の '' は、引用符そのものとして読む（YAML と同じ）
+const QUOTED = /"(?:\\.|[^"\\])*"|'(?:''|[^'])*'/;
+const unquote = (s) => {
+  const v = s.trim();
+  if (!new RegExp(`^(?:${QUOTED.source})$`).test(v)) return v;
+  return v[0] === '"' ? v.slice(1, -1).replace(/\\(["\\])/g, "$1") : v.slice(1, -1).replaceAll("''", "'");
+};
+const badQuote = (s) => /^\s*["']/.test(s) && !new RegExp(`^\\s*(?:${QUOTED.source})\\s*$`).test(s);
 
 // front matter は「キー: 値」と「キー: [値, 値]」だけを受け付ける。誤りは止まらずに errors に集める
 export function parse(text, file, errors = []) {
@@ -69,7 +76,9 @@ export function parse(text, file, errors = []) {
     if (seen.has(key)) err(`${key} が 2 回あります`, "duplicate field");
     seen.add(key);
     const list = raw.trim().match(/^\[(.*)\]$/);
-    if (key === "tracking") t.tracking = (list ? list[1].match(/\s*(?:"[^"]*"|'[^']*'|[^,]+)/g) ?? [] : [raw]).map(unquote).filter(Boolean);
+    const values = key === "tracking" && list ? list[1].match(new RegExp(`\\s*(?:(?:${QUOTED.source})\\s*(?=,|$)|[^,]+)`, "g")) ?? [] : [raw];
+    if (values.some(badQuote)) err(`${key} の引用符が閉じていません`, "unbalanced quotes");
+    if (key === "tracking") t.tracking = values.map(unquote).filter(Boolean);
     else t[key] = unquote(raw);
   }
   if (!t.title) err("title がありません", "title is required");
@@ -86,33 +95,43 @@ export function parse(text, file, errors = []) {
 
 // 文字はすべてエスケープしてから、コード・太字・http(s) のリンクだけを戻す。ほかのリンクは文字だけにする
 function inline(s) {
-  return s.split(/(`[^`]+`)/).map((p) => {
-    if (/^`[^`]+`$/.test(p)) return `<code>${esc(p.slice(1, -1))}</code>`;
-    return esc(p)
-      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => (/^https?:\/\//.test(url) ? `<a href="${url}" rel="noreferrer">${text}</a>` : text))
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-  }).join("");
+  // コードは先に抜き出し、太字とリンクを戻したあとで入れ直す。中の記号を取り違えないため
+  const codes = [];
+  const text = s.replaceAll("\0", "").replace(/(?<!`)(`+)(?!`)(.*?[^`])\1(?!`)/g, (_, _ticks, code) => `\0${codes.push(code.trim()) - 1}\0`);
+  return esc(text)
+    .replace(/\[([^\]]+)\]\(([^)\s\0]+)\)/g, (_, label, url) => (/^https?:\/\//.test(url) ? `<a href="${url}" rel="noreferrer">${label}</a>` : label))
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\0(\d+)\0/g, (_, n) => `<code>${esc(codes[n])}</code>`);
 }
 
-const FENCE = /^(`{3,}|~{3,})/;
+// 囲みのコードの始まり。同じ行にまた ` があれば、行の中のコードなので含めない
+const FENCE = /^(`{3,}(?=[^`]*$)|~{3,})/;
+const fenceOf = (line) => line.trimStart().match(FENCE)?.[1];
+const closes = (line, fence) => line.trim().startsWith(fence) && /^(`+|~+)$/.test(line.trim());
+// 字下げの幅。タブは 4 文字と数える
+const indent = (line) => [...line.match(/^\s*/)[0]].reduce((n, c) => n + (c === "\t" ? 4 : 1), 0);
+const dedent = (line, width) => {
+  let i = 0;
+  for (let n = 0; n < width && /\s/.test(line[i] ?? ""); i++) n += line[i] === "\t" ? 4 : 1;
+  return line.slice(i);
+};
 const ITEM = /^([-*]|\d+[.)])\s+(.*)$/;
 const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => inline(c.trim().replaceAll("\\|", "|")));
 
 // ToDo の本文に出てくる形（見出し・箇条書き・表・コード・引用・段落）だけを HTML にする
 export function markdown(src) {
-  const lines = src.split("\n").map((l) => l.replace(/\t/g, "    "));
+  const lines = src.split("\n");
   const out = [];
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
-    const fence = line.trimStart().match(FENCE);
+    const fence = fenceOf(line);
     const h = line.match(/^#{1,6}\s+(.+)$/);
     const li = line.match(ITEM);
     if (!line.trim()) i++;
     else if (fence) {
       const code = [];
-      const pad = line.length - line.trimStart().length;
-      for (i++; i < lines.length && !lines[i].trim().startsWith(fence[1]); i++) code.push(lines[i].slice(Math.min(pad, lines[i].search(/\S|$/))));
+      for (i++; i < lines.length && !closes(lines[i], fence); i++) code.push(dedent(lines[i], indent(line)));
       i++;
       out.push(`<div class="cmd"><pre>${esc(code.join("\n"))}</pre><button type="button" class="js" data-copy hidden aria-live="polite"><span data-i="copy"></span></button></div>`);
     } else if (h) {
@@ -124,17 +143,26 @@ export function markdown(src) {
       while (i < lines.length) {
         const m = lines[i].match(ITEM);
         if (!m || /\d/.test(m[1]) !== ordered) break;
-        const body = [m[2]];
-        // 字下げした行は、この項目の続き（入れ子の箇条書きやコマンド）として読む
+        const rest = [];
+        let open = fenceOf(m[2]);
+        let pad = Infinity;
+        // 字下げした行は、この項目の続き（入れ子の箇条書きやコマンド）として読む。囲みのコードは、閉じるまで続ける
         for (i++; i < lines.length; i++) {
-          if (/^\s+\S/.test(lines[i])) body.push(lines[i]);
-          else if (!lines[i].trim() && /^\s+\S/.test(lines[i + 1] ?? "")) body.push("");
-          else if (lines[i].trim() && !ITEM.test(lines[i]) && !/^(#|>|\||`{3}|~{3})/.test(lines[i]) && lines[i - 1].trim()) body.push(lines[i]);
-          else break;
+          const l = lines[i];
+          if (open) {
+            if (closes(l, open)) open = undefined;
+          } else if (!l.trim()) {
+            let next = i + 1;
+            while (next < lines.length && !lines[next].trim()) next++;
+            if (!/^\s/.test(lines[next] ?? "")) break;
+          } else if (/^\s/.test(l)) {
+            pad = Math.min(pad, indent(l));
+            open = fenceOf(l);
+          } else if (ITEM.test(l) || FENCE.test(l) || /^(#|>|\|)/.test(l) || !lines[i - 1].trim()) break;
+          rest.push(l);
         }
-        const rest = body.slice(1);
-        const pad = Math.min(...rest.filter((l) => /^\s+\S/.test(l)).map((l) => l.search(/\S/)), 99);
-        const html = markdown([m[2].replace(/^\[ \] /, "☐ ").replace(/^\[x\] /i, "☑ "), ...rest.map((l) => (/^\s/.test(l) ? l.slice(pad) : l))].join("\n"));
+        if (pad === Infinity) pad = li[1].length + 1;
+        const html = markdown([m[2].replace(/^\[ \] /, "☐ ").replace(/^\[x\] /i, "☑ "), ...rest.map((l) => dedent(l, pad))].join("\n"));
         items.push(`<li>${html.replace(/^<p>([\s\S]*?)<\/p>/, "$1")}</li>`);
         // 項目の間の空行は、同じ箇条書きの続きとして読む
         let next = i;
@@ -154,7 +182,7 @@ export function markdown(src) {
       out.push(`<blockquote>${markdown(quote.join("\n"))}</blockquote>`);
     } else {
       const para = [line];
-      for (i++; i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|\|)/.test(lines[i]) && !ITEM.test(lines[i]) && !FENCE.test(lines[i].trimStart()); i++) para.push(lines[i]);
+      for (i++; i < lines.length && lines[i].trim() && !/^(#{1,6}\s|>|\|)/.test(lines[i]) && !ITEM.test(lines[i]) && !fenceOf(lines[i]); i++) para.push(lines[i]);
       out.push(`<p>${para.map((l) => inline(l.trim())).join("<br>")}</p>`);
     }
   }
