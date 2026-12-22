@@ -81,11 +81,12 @@ setup:                          # エージェント向けの手順。人向け�
 
 ```
 .code4security/
-  README.md         # 生成したファイルの説明、項目ごとの状態、点検の記録（使った版、条件と根拠、質問と答え）
+  README.md         # 生成したファイルの説明、項目ごとの状態、点検の記録（使った版、点検の履歴、条件と根拠、質問と答え）
   threat-model.md   # 脅威モデル
   todo/<ID>.md      # 対策 1 つにつき 1 ファイル。ToDo の状態と進み具合の正本
   index.html        # ToDo の一覧。todo/ から作る
   render.mjs        # index.html を作るスクリプト
+  previous/<日>/    # 前回までの結果の写し
 ```
 
 ToDo の状態・優先度・追跡先などは、`todo/<ID>.md` の先頭の欄（YAML の front matter）にだけ書く。README.md には写さない。本文には、なぜやるか・やること・済んだかの確かめ方と、点検のあとの進み具合を書く。
@@ -124,6 +125,17 @@ updated: 2026-12-19
 - 置いて動かす前に、オーナーの了承をもらう
 - 使わなくても点検と ToDo は進められるようにする。Node.js がない、または断られたときは、`todo/` の Markdown を直接読んでもらう
 
+### 7. 再点検では、前回の結果を引き継ぐ
+
+`.code4security/` があれば、オーナーに聞いたうえで引き継ぐ。最初からやり直すこともできる。手順はスキルの [recheck.md](../../agent/security-checkup/references/recheck.md) に書く。
+
+- コマンドやファイルで分かる事実は、すべて確かめ直す
+- オーナーの答えは引き継ぐ。聞き直すのは、関係するところが変わったとき、事実と食い違うとき、答えに書いた期限か、答えてから 1 年が過ぎたときだけにする
+- 「リスクを受け入れる」には見直す日を付け、過ぎたら聞き直す。オーナーが決めなければ 3 か月後にする
+- 再点検の目安は、1 か月に 1 度にする
+- スキルの版が前回と違えば、このリポジトリのタグで 2 つの版の出力の形を比べ、今動かしている版の形に書き直す
+- 見直す日と点検の履歴は README.md に書き、ToDo の先頭の欄は増やさない。ToDo にせずにリスクを受け入れた項目もあるため
+
 ## 根拠
 
 - 欄を足すだけなら、今の項目データと `checklist.json` を使っている側は壊れない
@@ -133,6 +145,7 @@ updated: 2026-12-19
 - 対策を 1 つずつ片づける使い方には、1 対策 1 ファイルの ToDo が合う。経緯やオーナーの答えのような文章は、Markdown のほうが書きやすく、差分も読みやすい
 - ToDo の状態を 1 か所にだけ書けば、直し忘れで食い違わない。README.md の索引にも状態を書く形では、追跡先や更新日を足すほど、直す場所が増える（[#48](https://github.com/codeforjapan/code4security/issues/48)）
 - ToDo が十数件になると、残りの数、手つかずのもの、担当は、ファイルを 1 つずつ開いても分からない。一覧を自動で作れば、人が見やすい形と、開発者が Markdown で直せる形を両立できる
+- 答えたことをまた聞かれると、点検を続ける気がなくなる。一方で、設定は知らないうちに戻ることがある。人の答えは引き継ぎ、機械で分かることは確かめ直すと、オーナーの手間を増やさずに崩れに気づける（[#49](https://github.com/codeforjapan/code4security/issues/49)）
 
 ## 影響
 
@@ -167,12 +180,13 @@ updated: 2026-12-19
 ## 今後の方向性
 
 - 組織全体の状況を見たくなったら、ToDo のファイルの先頭の欄を集める形を検討する
-- 前回の結果を引き継ぐ再点検は [#49](https://github.com/codeforjapan/code4security/issues/49)、結果の共有範囲は [#51](https://github.com/codeforjapan/code4security/issues/51)、担当を必ず決めるかは [#52](https://github.com/codeforjapan/code4security/issues/52) で決める
+- 結果の共有範囲は [#51](https://github.com/codeforjapan/code4security/issues/51)、担当を必ず決めるかは [#52](https://github.com/codeforjapan/code4security/issues/52) で決める
 
 ## 参考
 
 - [first-security-checkup の data/README.md](https://github.com/yokinist/first-security-checkup/blob/main/data/README.md)
 - [#48: 点検のあと、ToDo の進み具合を管理する方法](https://github.com/codeforjapan/code4security/issues/48)
+- [#49: 再点検で前回の結果を引き継ぐ](https://github.com/codeforjapan/code4security/issues/49)
 - [ADR 0003: v1 の範囲](0003-v1-scope.md)
 - [ADR 0004: このリポジトリの役割と配り方](0004-repo-role-and-distribution.md)
 - [ADR 0006: スキーマ定義](0006-schema-definition.md)
