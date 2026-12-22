@@ -86,7 +86,7 @@ test("外部と通信せず、画面のスクリプトだけを許す", () => {
   const html = render([ok(todo())], "2026-12-22 18:00");
   const csp = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
   assert.match(csp, /^default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-/);
-  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const js = html.split("<script>")[1].split("</script>")[0];
   assert.ok(csp.includes(createHash("sha256").update(js).digest("base64")));
   new Function(js); // 構文の誤りがないこと
   assert.ok(!/<(link|img|iframe|script src)/.test(html));
