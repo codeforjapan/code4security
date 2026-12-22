@@ -4,7 +4,7 @@
 
 | ディレクトリ | 何をするか |
 |---|---|
-| [`security-checkup/`](security-checkup/SKILL.md) | リポジトリを点検し、守るものと脅威を整理してから、Starter の 21 項目と照らし合わせ、優先して入れる対策を決める。設定は変えない |
+| [`security-checkup/`](security-checkup/SKILL.md) | リポジトリを点検し、守るものと脅威を整理してから、Starter の 21 項目と照らし合わせ、優先して入れる対策を決める。点検の間は設定を変えない |
 
 `security-checkup/` は、[Agent Skills](https://agentskills.io/specification) の形（`SKILL.md` と `references/`）で書いています。frontmatter は仕様にある `name` と `description` だけなので、skill として入れても、ただの Markdown として読ませても使えます。
 

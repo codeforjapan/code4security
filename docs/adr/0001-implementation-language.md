@@ -21,7 +21,7 @@
 このプロジェクトでは、次のものをコードで作る。
 
 - **guide**: 項目データ（YAML）の確認と、`checklist.json`・JSON Schema などの書き出し
-- **MCP サーバー**: plugin に入れ、エージェントから呼ぶ（条件の推測、項目の抽出、点検の結果（`.code4security/` の ToDo と索引）の読み書き、`verify` の実行）（[ADR 0004](0004-repo-role-and-distribution.md)）
+- **MCP サーバー**: plugin に入れ、エージェントから呼ぶ（条件の推測、項目の抽出、点検の結果（`.code4security/` の ToDo）の読み書き、`verify` の実行）（[ADR 0004](0004-repo-role-and-distribution.md)）
 - **checker**: GitHub Actions の定期実行で、リポジトリを横断して確かめ、Issue を起票する（[ADR 0007](0007-checker-entry-points.md)）
 - 将来の Viewer
 

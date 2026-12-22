@@ -38,7 +38,7 @@ docs/      ADR・導入手順書
 
 | 部分 | やること | 担当 |
 |---|---|---|
-| plugin | skill の骨組み: リポジトリを調べる → 条件を決める → 項目の状態を決める → `.code4security/` に README.md（ToDo の索引）・`threat-model.md`・ToDo のファイルを書く | コア |
+| plugin | skill の骨組み: リポジトリを調べる → 条件を決める → 項目の状態を決める → `.code4security/` に README.md・`threat-model.md`・ToDo のファイルを書く | コア |
 | plugin | MCP サーバー: 条件の推測・項目の抽出・点検の結果の読み書き | コア |
 | plugin | 設定のひな形（1 ひな形 1 PR、外部の action は SHA で固定） | コミュニティ |
 | guide | `conditions.yml` に `detect` / `ask` を足す | コミュニティ |
