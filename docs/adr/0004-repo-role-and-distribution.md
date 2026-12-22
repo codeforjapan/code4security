@@ -140,3 +140,4 @@ CfJ がサーバーを運営すると、利用者の「まだ対策していな�
 - [ADR 0005: スキーマ v2 と、利用者側に残すファイル](0005-schema-v2-and-project-state.md)
 - [ADR 0007: checker の起動ルート](0007-checker-entry-points.md)
 - [ADR 0008: このリポジトリの防御](0008-repo-defense.md)
+- [ADR 0012: PR とイシューに入れるクレジット](0012-credit-in-issues-and-prs.md)
