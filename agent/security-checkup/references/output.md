@@ -4,27 +4,31 @@
 
 ```
 .code4security/
-  README.md          # 生成したファイルの説明と、ToDo の索引（優先度の順）
+  README.md          # 生成したファイルの説明と、点検の記録
   threat-model.md    # 脅威モデル
   todo/
-    <ID>.md          # 対策 1 つにつき 1 ファイル
+    <ID>.md          # 対策 1 つにつき 1 ファイル。状態と進み具合の正本
+  index.html         # ToDo の一覧。todo/ から作る
+  render.mjs         # index.html を作るスクリプト
   draft/             # 点検の途中の下書き。最後に消す
 ```
 
-オーナーは README.md の索引を上から見て、ToDo を 1 つずつ片づけていく。どのファイルも、人が読むことだけを考えて書く。
+オーナーは一覧（`index.html`）を上から見て、ToDo を 1 つずつ片づけていく。ToDo の状態・優先度・追跡先は、`todo/<ID>.md` の先頭の欄にだけ書き、README.md には写さない。
+
+文章は、オーナーと話している言語で書く。先頭の欄の名前と、決まった値（`partial` など）は、どの言語でも変えない。
 
 ## 状態の呼び方
 
-状態は、済み・一部済み・未着手・対象外・リスクを受け入れる・未確認、の 6 つ。threat-model.md の `status` は、CyberRiskScape の呼び方に合わせる（[ADR 0009](https://github.com/codeforjapan/code4security/blob/main/docs/adr/0009-cyberriskscape.md)）。
+状態は、済み・一部済み・未着手・対象外・リスクを受け入れる・未確認、の 6 つ。「Issue にした」「返事待ち」は状態にせず、ToDo の `tracking` に書く。threat-model.md の `status` は、CyberRiskScape の呼び方に合わせる（[ADR 0009](https://github.com/codeforjapan/code4security/blob/main/docs/adr/0009-cyberriskscape.md)）。
 
-| 状態 | threat-model.md の status |
-|---|---|
-| 済み | `mitigated` |
-| 一部済み、または一部の運用の形だけ済み | `partially_mitigated` |
-| リスクを受け入れる | `risk_accepted` |
-| 未着手 | `unmitigated` |
-| 対象外 | （脅威の表に載せない） |
-| 未確認 | `unmitigated`（Open questions にも書く） |
+| 状態 | ToDo の `status` | threat-model.md の status |
+|---|---|---|
+| 済み | `done` | `mitigated` |
+| 一部済み、または一部の運用の形だけ済み | `partial` | `partially_mitigated` |
+| リスクを受け入れる | `risk_accepted` | `risk_accepted` |
+| 未着手 | `todo` | `unmitigated` |
+| 対象外 | `not_applicable` | （脅威の表に載せない） |
+| 未確認 | `unverified` | `unmitigated`（Open questions にも書く） |
 
 ## 下書き（`.code4security/draft/`）
 
@@ -34,7 +38,7 @@
 |---|---|---|
 | `phase1.md` | 守るもの、脅威の表、当てはまる条件と根拠、まだ分からないこと、質問と答え | threat-model.md、README.md の「点検の記録」 |
 | `phase2.md` | 21 項目すべての状態と根拠、項目と脅威の結びつき、質問と答え | README.md の「Starter の項目の状態」「点検の記録」、threat-model.md |
-| `phase3.md` | 優先順に並べた対策と、対策ごとの内容 | `todo/`、README.md の「ToDo」 |
+| `phase3.md` | 優先順に並べた対策と、対策ごとの内容 | `todo/` |
 
 - 表の列は、移す先のファイルに合わせる
 - オーナーが途中で開いて読むので、いちばん上に、確かめてほしいところを書く
@@ -55,29 +59,30 @@
 
 ## 進め方
 
-下の「ToDo」を上から順に片づけます。1 つ終わったら、その ToDo のファイルの「状態」を「済み」にし、この表の状態も直します。
+`index.html` をブラウザで開き、ToDo を上から順に片づけます。`index.html` がなければ、`todo/` のファイルを `order` の小さい順に読みます。
 
-## ToDo
+ToDo を進めたら、次の順で記録します。
 
-優先度の高いものから順に並べています。
+1. `todo/<ID>.md` の「進み具合」に、したこと・根拠・誰の判断かを書く
+2. 同じファイルの先頭の `status`・`tracking`・`updated` を直す
+3. 状態が変わったら、`threat-model.md` の、その ToDo が防ぐ脅威の status を直す
+4. `node .code4security/render.mjs` で一覧を作り直す
 
-| 順 | 優先度 | ToDo | Starter の項目 | 作業の量 | 状態 |
-|---|---|---|---|---|---|
-| 1 | 高 | [main ブランチを守る](todo/repo-protection.md) | repo-protection | 小 | 一部済み |
-| 2 | 高 | [限定公開のレポートを、ログインした人だけが見られるようにする](todo/x-report-visibility.md) | 独自 | 中 | 未確認 |
-| … | | | | | |
+`index.html` は直接直しません。作り直すと消えます。
 
 ## ファイルの説明
 
-- `README.md`: このファイル。ToDo の索引と、点検の記録
+- `README.md`: このファイル。進め方と、点検の記録
 - `threat-model.md`: 守るもの、想定する脅威、その根拠。ToDo の「なぜやるか」のもとになる
-- `todo/`: 対策 1 つにつき 1 ファイル。やること、済んだかの確かめ方を書いている
+- `todo/`: 対策 1 つにつき 1 ファイル。状態、やること、済んだかの確かめ方、進み具合を書いている
+- `index.html`: ToDo の一覧。`todo/` から作ったもの
+- `render.mjs`: `index.html` を作るスクリプト（Node.js で動く。外部とは通信しない）
 
 ## Starter の項目の状態
 
-21 項目すべてを載せる。ToDo にしなかった項目（済み・対象外・リスクを受け入れる）は、ここで理由を確かめられる。
+21 項目すべての、点検した日の結果を載せる。ToDo にしなかった項目（済み・対象外・リスクを受け入れる）は、ここで理由を確かめられる。ToDo にした項目の今の状態は、ToDo のファイルを見る。
 
-| ID | 項目 | 状態 | 運用の形 | 根拠・理由 | ToDo |
+| ID | 項目 | 点検した日の状態 | 運用の形 | 根拠・理由 | ToDo |
 |---|---|---|---|---|---|
 | repo-protection | … | 一部済み | すべて | gh api … → 削除の禁止だけ（2026-11-17） | [リンク](todo/repo-protection.md) |
 | supabase-rls | … | 対象外 | — | Supabase を使っていない（条件 supabase） | — |
@@ -98,38 +103,47 @@
 
 ### 質問と答え
 
-質問と答えは、そのままの文面で残す。
+質問と答えは、そのままの文面で残す。点検のあとにオーナーが決めたことも、f1、f2、… として同じ形で足す。
 
 - **q1** このソフトウェアは、自分の PC だけで使う、組織の中で共有する、インターネットに公開する、のどれを想定しますか？
   - 答え: 複数の使い方を想定
   - 変わった判断: 運用の形、脅威 report-exposure
+- **f1**（2026-12-19、点検のあと）地図の配信を自前に切り替えますか？
+  - 答え: 地図は今の方式で進めると決まっているので、やりません
+  - 変わった判断: ToDo x-self-hosted-map を「リスクを受け入れる」に
 ```
+
+- 番号は、フェーズ 1 の質問が q、フェーズ 2 が p、点検のあとが f で始まる
 
 - 条件の ID は [conditions.md](conditions.md)、項目の ID は [starter-items.md](starter-items.md) のものを使う
 - 根拠には、推測（コードから推測し、オーナーが確認した）か、オーナーの答えかを書く
 
 ## `.code4security/todo/<ID>.md`
 
-フェーズ 3 で並べた対策を、すべて 1 つずつファイルにする。ファイル名は、Starter の項目なら項目の ID、項目の外の対策なら `x-` で始まる短い英語の ID にする。順番は README.md の索引で示し、ファイル名には入れない。
+フェーズ 3 で並べた対策を、すべて 1 つずつファイルにする。ファイル名は、Starter の項目なら項目の ID、項目の外の対策なら `x-` で始まる短い英語の ID にする。順番は先頭の `order` で示し、ファイル名には入れない。
 
 セキュリティの点検の範囲の外のこと（AI の分析結果の正しさなど）は ToDo にせず、threat-model.md の Deprioritized に書く。
 
 ```markdown
-# main ブランチを守る
-
-- 優先度: 高
-- 状態: 一部済み
-- 作業の量: 小
-- Starter の項目: repo-protection（項目の外なら「独自」）
-- 運用の形: すべて
+---
+title: main ブランチを守る
+priority: high
+order: 1
+status: partial
+effort: small
+item: repo-protection
+tracking: ["[#12](https://github.com/<o>/<r>/issues/12)", "ダッシュボードでの設定"]
+owner: 佐藤
+updated: 2026-12-19
+---
 
 ## なぜやるか
 
-守るもの、防ぐ脅威（threat-model.md の脅威の ID）、優先する理由。
+守るもの、防ぐ脅威（threat-model.md の脅威の ID）、必要な運用の形、優先する理由。
 
 ## 今の状態
 
-確かめたことと、その根拠（コマンドと結果、ファイルの場所、オーナーの答え）。事実・推測・未確認を分けて書く。
+確かめたことと、その根拠（コマンドと結果、ファイルの場所、オーナーの答え）、確かめた日。事実・推測・未確認を分けて書く。
 
 ## やること
 
@@ -142,7 +156,50 @@
 ## 済んだかの確かめ方
 
 項目のファイルの「確かめ方」と「判定」をもとに、オーナーが自分で確かめられるように書く。
+
+## 進み具合
+
+日付ごとに、したこと・根拠・誰の判断かを書く。まだなければ「まだ取りかかっていない」。
+
+- 2026-12-18: 承認を必須にする作業を #12 にした
+- 2026-12-19: オーナーの承認で `gh api -X PUT …` を実行 → 200。`gh api …` で確かめ直し、`pull_request` のルールが出た
 ```
+
+先頭の欄に書くこと:
+
+| 欄 | 必須 | 書くこと |
+|---|---|---|
+| `title` | ○ | やることを一文で |
+| `priority` | ○ | `high`（高）・`medium`（中）・`low`（低） |
+| `order` | | 取りかかる順の番号。1 から |
+| `status` | ○ | [状態の呼び方](#状態の呼び方)の値 |
+| `effort` | | 作業の量。`small`（小）・`medium`（中）・`large`（大） |
+| `item` | | Starter の項目の ID。項目の外の対策は `custom` |
+| `tracking` | | 追跡先。Issue・PR のリンク、リポジトリの外の作業、返事待ちの相手。いくつでも書ける。なければ `[]` |
+| `owner` | | 担当する人。決まっていなければ空にする |
+| `updated` | ○ | 最後に直した日 |
+
+- 1 つの ToDo が、いくつもの Issue や PR に分かれてもよい。すべて `tracking` に並べる。Issue にしただけなら状態は変えず、一部が終わったら `partial`、すべて終わって確かめたら `done` にする
+- 1 つの欄は 1 行で書き、コメントは付けない。値に `: ` や ` #` が入るときは、値全体を `"…"` で囲む。`tracking` の値は、いつも 1 つずつ `"…"` で囲む
+
+### 設定を変える ToDo
+
+リポジトリや organization の設定を変える ToDo には、「やること」に次の 2 つを必ず入れる。
+
+1. **変える前**: 影響を受けるもの（外れる人、止まる workflow、ほかのリポジトリ）を読み取りのコマンドで一覧にし、オーナーに見せてから承認をもらう。数だけでなく、名前まで出す
+2. **変えたあと**: 同じ読み取りのコマンドで確かめ直し、実行したコマンド・返り値・確かめた結果を「進み具合」に書く
+
+一緒に効く設定がほかにないかも見る。たとえば organization で二段階認証を必須にするとき、SMS を認めない設定も有効にすると、二段階認証を使っている人まで外れることがある。
+
+## `.code4security/index.html` と `render.mjs`
+
+`todo/` のファイルから、ToDo の一覧を作る。どちらもエージェントが中身を書かず、スキルのスクリプトを使う。
+
+1. スキルの [scripts/render.mjs](../scripts/render.mjs) を、中身を変えずに `.code4security/render.mjs` に写す
+2. `node .code4security/render.mjs` を動かす。`index.html` ができる
+3. 誤りが出たら、示された `todo/` のファイルを直して、もう一度動かす
+
+Node.js がない、オーナーが断った、スクリプトを読めない、のどれかなら、2 つとも作らない。README.md の「進め方」と「ファイルの説明」からも、一覧とスクリプトの説明を外す。
 
 ## `.code4security/threat-model.md`
 
@@ -176,5 +233,5 @@ Starter の項目の外の脅威は、「対応する Starter の項目」を「
 点検した日、リポジトリのコミット、使った Starter の版、エージェントとモデル、質問の数、合わせた THREAT_MODEL.md の版。
 
 ## Recommended mitigations
-ToDo の一覧（優先度・ToDo のファイルへのリンク・防ぐ脅威の ID）。中身は ToDo のファイルに書き、ここでは繰り返さない。
+ToDo の一覧（ToDo のファイルへのリンク・防ぐ脅威の ID）。優先度・状態と中身は ToDo のファイルに書き、ここでは繰り返さない。
 ```

@@ -41,7 +41,7 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 | `verify: gh-api` | ○ | ○（`gh` の認証を使う） |
 | `verify: command` | ×（対象のコードを実行しない） | ○（オーナーに見せて承認をもらってから） |
 | `verify: ask` | × | ○（エージェントがオーナーに聞く） |
-| 結果の出し先 | 非公開リポジトリの Issue | JSON（エージェントが `.code4security/` の ToDo と索引の状態を直す）と、人向けの表示 |
+| 結果の出し先 | 非公開リポジトリの Issue | JSON（エージェントが `.code4security/` の ToDo の状態を直す）と、人向けの表示 |
 
 定期実行の列は、checker を TypeScript に移し終えたあとの形。それまでは、定期実行の checker は今の検知のまま動き、`verify` は使わない（[ADR 0001](0001-implementation-language.md)）。
 
