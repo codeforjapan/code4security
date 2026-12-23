@@ -47,7 +47,7 @@ id: gitleaks
 threats: [secret-leak]          # threats.yml の id。脅威モデルで使う
 routine:                        # 回し続ける項目だけに付ける
   timing: pre-commit            # pre-commit | pr | weekly | monthly | release
-  template: [lefthook-gitleaks] # plugin/templates/ のひな形 id
+  template: [lefthook-gitleaks] # 設定のひな形の id（ひな形を持つかは #33 で決める）
 verify:                         # 済んだかの確かめ方
   - type: file                  # file | command | gh-api | ask
     path: lefthook.yml
@@ -57,12 +57,12 @@ verify:                         # 済んだかの確かめ方
     expect: exit 0
 setup:                          # エージェント向けの手順。人向けの how とは分ける
   - オーナーに、lefthook を入れてよいか（開発者全員の手元で動く）を確かめる
-  - ひな形の lefthook-gitleaks をもとに lefthook.yml を書く
+  - Gitleaks と lefthook の公式ドキュメントを読み、lefthook.yml を書く
   - 過去の履歴を一度だけ調べ、見つかったキーは値を表示せずに場所だけ伝え、無効化を案内する
 ```
 
 - `verify` は checker からも使う（どの場面で何を動かすかは [ADR 0007](0007-checker-entry-points.md)）
-- `setup` に書くのは手順と注意点だけにし、ファイルの中身は plugin の設定のひな形（`plugin/templates/`）に置く
+- `setup` に書くのは手順と注意点だけにし、設定ファイルの中身は書かない。設定のひな形を持つかと、`routine` の `template` を残すかは、[#33](https://github.com/codeforjapan/code4security/issues/33) で決める
 
 ### 4. `guide/data/threats.yml` を新しく作る
 
@@ -173,7 +173,7 @@ updated: 2026-12-19
 
 ## 代替案
 
-- **エージェント向けの情報を項目データに入れず、plugin の skill にまとめて書く**: 項目データは今のまま保てる。一方で、項目ごとの知識が 2 か所に分かれ、項目を足すたびに手順も直す必要がある
+- **エージェント向けの情報を項目データに入れず、スキルにまとめて書く**: 項目データは今のまま保てる。一方で、項目ごとの知識が 2 か所に分かれ、項目を足すたびに手順も直す必要がある
 - **点検の結果を GitHub の Issue に残す**: 共有しやすいが、公開リポジトリでは弱点が公開される。エージェントが手元で読み書きしにくい
 - **状態を `project.yml` に機械が読める形で残す**: Viewer や checker から読みやすい。一方で、人は読まず、ToDo のファイルと内容が二重になる
 - **README.md の索引に、状態・追跡先・更新日の列を持つ**（この ADR のはじめの案と、[#48](https://github.com/codeforjapan/code4security/issues/48) の案）: スクリプトが要らず、どこでも読める。一方で、ToDo のファイルと同じことを 2 か所に書くことになり、ずれやすい
@@ -181,6 +181,7 @@ updated: 2026-12-19
 
 ## 今後の方向性
 
+- 決定 1〜4（スキーマ v2）は、まだ項目データに入れていない。v1 のスキルは、項目ごとの Markdown（[starter-items.md](../../agent/skills/security-checkup/references/starter-items.md)）を使う。`guide/` の項目データとどうつなぐかは、[#39](https://github.com/codeforjapan/code4security/issues/39) のあとに決める
 - 組織全体の状況を見たくなったら、ToDo のファイルの先頭の欄を集める形を検討する
 - 結果の共有範囲は [#51](https://github.com/codeforjapan/code4security/issues/51) で決める
 

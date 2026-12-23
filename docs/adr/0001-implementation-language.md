@@ -21,7 +21,7 @@
 このプロジェクトでは、次のものをコードで作る。
 
 - **guide**: 項目データ（YAML）の確認と、`checklist.json`・JSON Schema などの書き出し
-- **MCP サーバー**: plugin に入れ、エージェントから呼ぶ（条件の推測、項目の抽出、点検の結果（`.code4security/` の ToDo）の読み書き、`verify` の実行）（[ADR 0004](0004-repo-role-and-distribution.md)）
+- **MCP サーバー**（v1 では作らない）: エージェントから呼ぶ（条件の推測、項目の抽出、点検の結果（`.code4security/` の ToDo）の読み書き、`verify` の実行）（[ADR 0004](0004-repo-role-and-distribution.md)）
 - **checker**: GitHub Actions の定期実行で、リポジトリを横断して確かめ、Issue を起票する（[ADR 0007](0007-checker-entry-points.md)）
 - 将来の Viewer
 
@@ -41,13 +41,13 @@ guide・MCP サーバー・checker を、最終的にすべて TypeScript（Node
 - `verify` を実行する処理は 1 つのパッケージにまとめ、MCP サーバーと checker の両方から使う。checker を移し終えるまでは MCP サーバーだけが使い、定期実行の checker は今の検知のまま動かす（[ADR 0007](0007-checker-entry-points.md)）
 - checker は、検知などの単位に分けて 1 つずつ移す。移す前に、その部分の今の Python 版の振る舞いを確かめるテストを足し、TypeScript 版が同じ結果を返すことを確かめてから入れ替える
 - 移している途中に新しく足す検知は、TypeScript で書く
-- v1（12/12）までに移し終えることは求めない。v1 の checker は Python のままでよい
+- v1 までに移し終えることは求めない。v1 の checker は Python のままでよい
 - gitleaks・zizmor などの外部ツールは、今と同じく版とハッシュを固定して呼ぶ（言語の選択とは関係しない）
 
 ## 根拠
 
 - **スキーマを 1 つにできる**: Zod の定義を、guide の確認、MCP サーバーの入出力、checker のすべてで直接使える。JSON Schema を経由して別の言語の型と合わせ続ける必要がない
-- **plugin で配りやすい**: Claude Code は、plugin に lockfile があれば Node.js の依存を自動で入れる。Python では、利用者の PC に `uv` などを入れてもらう必要がある。ほかのエージェントにも `npx` で版を固定して渡せる
+- **MCP サーバーを作るときに配りやすい**: Claude Code は、plugin に lockfile があれば Node.js の依存を自動で入れる。Python では、利用者の PC に `uv` などを入れてもらう必要がある。ほかのエージェントにも `npx` で版を固定して渡せる
 - **checker を JavaScript の action にできる**: 利用者の Actions で Python の環境を用意する手順が要らなくなる（action の形は [#12](https://github.com/codeforjapan/code4security/issues/12) で決める）
 - **コントリビューター**: シビックテックや個人開発で Web を作っている人には、TypeScript を書ける人が多い。Viewer を作り直すときも同じ言語で書ける
 - **時期**: 一度に書き直すと、取り込みと v1 の準備が書き直しを待つことになる。Python のまま取り込んで小さく移せば、取り込みも v1 も止めずに進められる
@@ -93,7 +93,7 @@ guide・MCP サーバー・checker を、最終的にすべて TypeScript（Node
 - [weekly-security-checker](https://github.com/yokinist/weekly-security-checker)
 - [Claude Code: plugin の依存の自動インストール](https://code.claude.com/docs/en/plugins/loading.md)
 - [ADR 0002: 取り込み](0002-import-yokinist-repos.md)
-- [ADR 0004: このリポジトリの役割と、plugin での配り方](0004-repo-role-and-distribution.md)
+- [ADR 0004: このリポジトリの役割と配り方](0004-repo-role-and-distribution.md)
 - [ADR 0006: スキーマ定義](0006-schema-definition.md)
 - [ADR 0007: checker の起動ルート](0007-checker-entry-points.md)
 - [#7: 実装の言語を TypeScript にそろえるかを決める](https://github.com/codeforjapan/code4security/issues/7)

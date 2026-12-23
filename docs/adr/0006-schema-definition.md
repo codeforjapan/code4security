@@ -18,7 +18,7 @@ first-security-checkup では、項目データを YAML で書き、`export.js` 
 
 - `guide/`: Node.js（書き出し）
 - `checker/`: Python（TypeScript に書き直す案を [ADR 0001](0001-implementation-language.md) で検討している）
-- `plugin/`: MCP サーバーと skill。エージェントが JSON と説明文を読む
+- エージェント: JSON と説明文を読む（v1 のスキルは、まだ項目データを使っていない。[ADR 0005](0005-schema-v2-and-project-state.md)）
 - 項目を書く人: エンジニアだけでなく、文章を直す人もいる
 
 ## 決定
@@ -68,7 +68,7 @@ first-security-checkup では、項目データを YAML で書き、`export.js` 
 
 - [ADR 0001](0001-implementation-language.md) で Python にそろえることになった場合は、Zod を Pydantic に置き換えてこの ADR を直す（YAML で書き、JSON Schema を書き出す方針は変えない）
 - スキーマ v2 の定義を Zod で書くところから始め、`export.js` の確認を置き換える
-- 利用者側のファイル（`.code4security/`）は人が読む Markdown なので、スキーマは定義しない（[ADR 0005](0005-schema-v2-and-project-state.md)）。ToDo のファイルに機械が読める欄を足すときは、同じ形で定義して配る
+- 利用者側のファイル（`.code4security/`）は人が読む Markdown なので、スキーマは定義しない。ToDo の先頭の欄は、一覧を作る `render.mjs` が名前と値を確かめる（[ADR 0005](0005-schema-v2-and-project-state.md)）
 - スキーマ定義の変更が多くなったら、`schema_version` を上げるときの移行スクリプトを用意する
 
 ## 参考

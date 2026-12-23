@@ -22,7 +22,7 @@ body:
       placeholder: |
         - [ ] ルートに LICENSE を置く
         - [ ] 別ライセンスのパスに、そのパスのライセンス表示を入れる
-        - [ ] README 第 8 節を、決まった 1 つに直す
+        - [ ] README の「ライセンス」を、決まった 1 つに直す
     validations:
       required: true
   - type: textarea
