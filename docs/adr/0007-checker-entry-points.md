@@ -10,6 +10,8 @@
 
 ## コンテキスト
 
+この ADR は、checker と MCP サーバーの両方がそろったときの形を書いている。v1 では MCP サーバーを作らず（[ADR 0004](0004-repo-role-and-distribution.md)）、checker を v1 で配るかは [#38](https://github.com/codeforjapan/code4security/issues/38) で決める。v1 の手元での確認は、スキルの項目ごとの Markdown にある「確かめ方」に沿って、エージェントが行う。
+
 点検を回し続ける方法は、いくつも考えられる。
 
 - **lefthook**（コミット時・push 時）: 開発者の手元で毎回動く
@@ -25,7 +27,7 @@
 
 ### 1. 「ツールを動かすこと」と「点検が続いているか確かめること」を分ける
 
-- **ルーチンのツール**（Gitleaks・CodeQL・zizmor など）は、plugin の設定のひな形（`plugin/templates/`、[ADR 0004](0004-repo-role-and-distribution.md)）をもとに、プロジェクトの lefthook や Actions に直接組み込む。checker を通さない
+- **ルーチンのツール**（Gitleaks・CodeQL・zizmor など）は、公式ドキュメントなどをもとにエージェントが設定を書き（[ADR 0004](0004-repo-role-and-distribution.md)）、プロジェクトの lefthook や Actions に直接組み込む。checker を通さない
 - **checker** は、項目の `title` に書いた「対策が済んだ状態」が今も保たれているかを、項目の `verify`（[ADR 0005](0005-schema-v2-and-project-state.md)）と既存の検知で確かめる。確かめるのは次の 2 つ
   - **状態が保たれているか**: 設定が外れていないか（Dependabot が無効になっていない、など）、見つかったものが放置されていないか（未対応のアラートが残っていない、など）
   - **ルーチンの項目では、仕組みが動き続けているか**: 設定ファイルがあるだけでなく、実際に動いて成功しているか（CodeQL の workflow が最近成功している、など）。`verify` に `gh-api` で最後の実行の結果を確かめる手順を書く。lefthook のように手元でしか動かないものは、定期実行からは確かめられないので、手元のルートで `.git/hooks` に組み込まれているかを確かめる
@@ -34,7 +36,7 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 
 ### 2. checker の起動ルートは 2 つにする
 
-| | 定期実行（Actions） | 手元（plugin の MCP サーバー） |
+| | 定期実行（Actions） | 手元（MCP サーバー。v1 のあと） |
 |---|---|---|
 | 対象 | アカウント・organization を横断 | 今いるリポジトリ（`.`） |
 | `verify: file` | ○（clone して読むだけ） | ○ |
@@ -49,9 +51,9 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 
 どちらの起動ルートも、項目 ID ごとに `pass` / `fail` / `unknown`（調べられなかった）と根拠を返す。Issue の起票と、`.code4security/` の ToDo の状態を直すことは、この結果を受け取る側の仕事にする。
 
-### 4. 手元のルートは、plugin の MCP サーバーのツールにする
+### 4. 手元のルートは、MCP サーバーのツールにする（v1 のあと）
 
-手元で確かめる入り口は、CLI ではなく MCP サーバーのツール（例: `verify_item`・`verify_all`）にする。`verify` を実行する処理は、定期実行の checker と同じものを使う（[ADR 0001](0001-implementation-language.md)）。ただし、checker を TypeScript に移し終えるまでは、MCP サーバーだけが使う。
+手元で確かめる処理を固めるときの入り口は、CLI ではなく MCP サーバーのツール（例: `verify_item`・`verify_all`）にする。`verify` を実行する処理は、定期実行の checker と同じものを使う（[ADR 0001](0001-implementation-language.md)）。ただし、checker を TypeScript に移し終えるまでは、MCP サーバーだけが使う。
 
 ## 根拠
 
@@ -91,7 +93,7 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 - PR 時に、変更が項目を外していないか（例: `permissions` の削除）を確かめる需要が出てきたら、3 つ目の起動ルートとして検討する
 - 一般の業務の点検（Slack・Google Drive など）に広げるときは、同じ MCP サーバーにツールを足す。Claude のチャットのように手元の MCP サーバーを使えない場所にも対応するなら、リモートの MCP サーバーを作らない方針（[ADR 0004](0004-repo-role-and-distribution.md)）を見直す
 - 人が MCP を使わずに手元で確かめたい需要が出てきたら、同じ処理を呼ぶ CLI を検討する
-- `.code4security/` の ToDo は人が読む Markdown で、機械が読める状態の欄を持たない（[ADR 0005](0005-schema-v2-and-project-state.md)）。確かめた結果を ToDo に自動で反映したくなったら、front matter などの欄を足すかを決める
+- 確かめた結果を ToDo に自動で反映するときは、ToDo の先頭の欄（`status` など。[ADR 0005](0005-schema-v2-and-project-state.md)）を直す
 
 ## 参考
 
@@ -99,6 +101,6 @@ lefthook と PR 時の確認は「ルーチンのツール」の置き場で、c
 - [lefthook](https://github.com/evilmartians/lefthook)
 - [ADR 0001: 実装の言語](0001-implementation-language.md)
 - [ADR 0003: v1 の範囲](0003-v1-scope.md)
-- [ADR 0004: このリポジトリの役割と、plugin での配り方](0004-repo-role-and-distribution.md)
+- [ADR 0004: このリポジトリの役割と配り方](0004-repo-role-and-distribution.md)
 - [ADR 0005: スキーマ v2 と、利用者側に残すファイル](0005-schema-v2-and-project-state.md)
 - [ADR 0008: このリポジトリの防御](0008-repo-defense.md)

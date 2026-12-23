@@ -2,7 +2,11 @@
 
 Code for Security に協力してくださって、ありがとうございます。わかりにくいところの質問、誤りの指摘、論点への意見、作業の引き受けを歓迎します。
 
-この手引きには、イシューの立て方と、決め方を書いています。点検項目・plugin・checker ごとの入り口は、[first-security-checkup](https://github.com/codeforjapan/code4security/issues/17) と [weekly-security-checker](https://github.com/codeforjapan/code4security/issues/18) の取り込みが済んだら足します。
+この手引きには、イシューの立て方と、決め方を書いています。直し方は、部分ごとの文書を見てください。
+
+- 点検のスキル: [agent/README.md](agent/README.md)
+- 点検表（項目のデータとページ）: [guide/CONTRIBUTING.md](guide/CONTRIBUTING.md)
+- 毎週の横断チェック: [checker/README.md](checker/README.md)
 
 ## イシューを立てる
 
@@ -44,7 +48,7 @@ Code for Security に協力してくださって、ありがとうございま�
 | ラベル | 意味 |
 |---|---|
 | `area:guide` | 点検項目・スキーマ・脅威の一覧（`guide/`） |
-| `area:plugin` | skill・MCP サーバー・設定のひな形 |
+| `area:plugin` | 点検のスキルと、その配り方（`agent/`・`.claude-plugin/`） |
 | `area:checker` | 毎週の横断チェック |
 | `area:repo-security` | このリポジトリ自体の守り（ruleset・権限・SECURITY.md） |
 | `area:planning` | v1 の範囲・進め方・README |
@@ -56,14 +60,14 @@ Code for Security に協力してくださって、ありがとうございま�
 | `cfj-internal` | CfJ のメンバーが担当し、コミュニティには頼まない |
 | `good first issue` | 初めての人にも頼める（GitHub の既定のラベル） |
 
-**マイルストーン**（[roadmap](docs/roadmap-v1.md) のフェーズ）
+**マイルストーン**（v1 までのフェーズ。今残っていることは[ロードマップ](docs/roadmap-v1.md)）
 
 | マイルストーン | 期限 | 終わっていること |
 |---|---|---|
 | Phase 0: 土台を固める | 10/31 | 言語・範囲・配り方が決まり、取り込みと守りの最低限が済んでいる |
-| Phase 1: 部品を作る | 11/21 | skill・MCP サーバー・設定のひな形・checker の書き直しができている |
+| Phase 1: 部品を作る | 11/21 | 点検のスキルと、項目ごとの Markdown ができている |
 | Phase 2: 通して試す | 12/5 | CfJ のプロジェクトで最初から最後まで通し、導入手順書がある |
-| Phase 3: v1 を公開する | 12/12 | v1 のタグを打ち、イベントで使える |
+| Phase 3: v1 を公開する | 12/19 | v1 のタグを打ち、イベントで使える |
 
 10/24 のような細かい目安は、マイルストーンを分けずに、イシューの本文（補足の「期限の目安」）に書きます。
 
