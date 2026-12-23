@@ -6,7 +6,7 @@
 
 - 守るもの：CI/CD の秘密の値と権限（No.10 と同じ）
 - 脅威：
-  - Issue のタイトルや PR のブランチ名などを `run:` にそのまま埋め込んでいると、外部の人がその文字列に命令を仕込んで、CI の上で実行できる（コマンドインジェクション）
+  - Issue のタイトルや PR のブランチ名などを `run:` や、`actions/github-script` の `script:` にそのまま埋め込んでいると、外部の人がその文字列に命令を仕込んで、CI の上で実行できる（コマンドインジェクション）
   - `pull_request_target` や `workflow_run` は、秘密の値を使える状態で動く。そこで外部の PR のコードを checkout して動かすと、PR を送った人のコードが秘密の値を読める
 - 起きたときの影響：秘密の値の流出、リポジトリへの書き込み、改ざんされたアプリの公開
 
@@ -14,13 +14,13 @@ No.10 が「乗っ取られたときの被害を小さくする」項目なの�
 
 ## 前提
 
-条件 `actions`（CI/CD を使っている）のときだけ。当てはまらなければ `na`。公開リポジトリでは、誰でも Issue や PR を作れるので、優先度を上げる。
+条件 `actions`（CI/CD を使っている）のときだけ。当てはまらなければ `not_applicable`。公開リポジトリでは、誰でも Issue や PR を作れるので、優先度を上げる。
 
 ## 済みの条件
 
 次の両方に該当がない。
 
-1. `run:` の中で、外部の人が書ける値（Issue・PR・コメントのタイトルや本文、ブランチ名など）を `${{ }}` で直接埋め込んでいない
+1. `run:` と、`actions/github-script` の `script:` の中で、外部の人が書ける値（Issue・PR・コメントのタイトルや本文、ブランチ名など）を `${{ }}` で直接埋め込んでいない
 2. `pull_request_target`・`workflow_run` で動く workflow が、PR 側のコードを checkout して動かしていない
 
 ## 確かめ方
@@ -30,7 +30,7 @@ No.10 が「乗っ取られたときの被害を小さくする」項目なの�
    grep -rnE '\$\{\{\s*github\.(event\.(issue|pull_request|comment|review|review_comment|discussion|head_commit|commits)[^}]*\.(title|body|message|name|email|label|ref)|head_ref)' \
      .github/workflows .github/actions 2>/dev/null
    ```
-   見つかったら、それが `run:` の中か（`env:` に入れてから使っていれば問題ない）を見る
+   見つかったら、それが `run:` か `script:` の中かを見る（`env:` に入れてから使っていれば問題ない）
 2. 危ない起動のしかたを探す
    ```sh
    grep -lnE 'pull_request_target|workflow_run' .github/workflows/*.y*ml
@@ -51,7 +51,7 @@ No.10 が「乗っ取られたときの被害を小さくする」項目なの�
 
 | 方法 | 防げること | 当てはまるとき |
 |---|---|---|
-| 外部の人が書ける値は、`env:` で環境変数に入れてから `"$TITLE"` のように使う | コマンドインジェクション | 1 に該当があるとき |
+| 外部の人が書ける値は、`env:` で環境変数に入れてから、`run:` では `"$TITLE"`、`script:` では `process.env.TITLE` のように使う | コマンドインジェクション | 1 に該当があるとき |
 | `pull_request_target` をやめ、`pull_request` にする。秘密の値が要る処理は、PR のコードを動かすジョブと分ける | 外部の PR のコードに秘密の値を読まれる | 2 に該当があるとき |
 | Settings → Actions → General で、外部のコントリビューターからの workflow の実行に承認を必須にする | 外部の PR で、確かめる前に workflow が動く | 公開リポジトリ |
 | zizmor を CI で動かし、指摘があればマージを止める | 危ない書き方が新しく入る | すべて |

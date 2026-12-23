@@ -46,7 +46,7 @@ SAST（コードを動かさずに弱点を探すツール）の設定があり�
 | 1 が `configured`、または 2 の workflow があり、最後の実行が成功している | `done` |
 | 設定はあるが、最後の実行が失敗している、または長く動いていない | `partial`。失敗の理由を `to_confirm` に書く |
 | 設定がない | `todo` |
-| 403・404 を返し、2 にも見つからない | `unknown`（非公開リポジトリで code scanning を使えないプランのことがある） |
+| 403・404 を返し、2 にも見つからない | `unverified`（非公開リポジトリで code scanning を使えないプランのことがある） |
 
 非公開リポジトリでは、organization が GitHub Code Security を契約していないと code scanning を使えない。そのときは、CI で Semgrep を動かすなど、GitHub の外のツールを方法として示す。
 
