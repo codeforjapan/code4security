@@ -1,0 +1,128 @@
+# main のスキルをリリースし、利用者と同じ方法で入れて、版が合っているかを確かめる
+# 毎日も動かし、出し忘れ・古いままの配布・エージェント側の変更で入らなくなったことに気づけるようにする
+name: agent-release
+
+on:
+  push:
+    branches: [main]
+    paths: [agent/**, .claude-plugin/**, LICENSE, LICENSE-CONTENT.md, .github/scripts/**, .github/workflows/agent-release.yml]
+  schedule:
+    - cron: "23 0 * * *" # 毎日 9:23（日本時間）
+  workflow_dispatch:
+    inputs:
+      level:
+        description: "auto: 中身が変わっていれば出す。minor・major: 同じでも、その桁を上げて出す"
+        type: choice
+        options: [auto, minor, major]
+        default: auto
+
+permissions: {}
+
+concurrency:
+  group: agent-release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      # 待っている間に main が進んでも、古いほうを出さないよう、いつも最新の main を使う
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node --test agent/test/render.test.mjs .github/scripts/release-agent.test.mjs
+      - run: gh skill publish agent --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # release ブランチ・タグ・リリースを作る
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.test.outputs.sha }} # テストしたものだけを出す
+          fetch-depth: 0
+          persist-credentials: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEVEL: ${{ inputs.level }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          gh auth setup-git
+          args=()
+          case "$LEVEL" in minor|major) args=(--level "$LEVEL") ;; esac
+          node .github/scripts/release-agent.mjs "${args[@]}"
+
+  # 各エージェントの CLI は、利用者と同じ最新の版を使う。外のコードを動かすので、書き込みの権限は渡さない
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        how: [gh, npx, claude, codex, copilot]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: .github/scripts/verify-agent-install.sh "$HOW" "$VERSION"
+        env:
+          HOW: ${{ matrix.how }}
+          VERSION: ${{ needs.release.outputs.version }}
+          GH_TOKEN: ${{ matrix.how == 'gh' && github.token || '' }}
+
+  notify:
+    needs: [test, release, verify]
+    # 時間切れのジョブは cancelled になるので、failure() だけでは拾えない
+    if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: 失敗したらイシューを立てる（開いているものがあれば、コメントを足す）
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "[作業] スキルのリリースか、入れる確認が失敗したので直す"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --state open --label area:plugin --limit 200 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "また失敗しました: $RUN_URL"
+            exit
+          fi
+          gh issue create --title "$TITLE" --label type:task --label area:plugin --body "### なぜやるか
+
+          スキルの古い版が配られ続けているか、利用者が入れられなくなっているおそれがあります。
+
+          ### やること
+
+          - [ ] 失敗した実行を見て、原因を直す: $RUN_URL
+          - [ ] workflow \`agent-release\` をもう一度動かし、すべて通ることを確かめる
+
+          ### 補足
+
+          workflow が自動で立てたイシューです。マイルストーンは付けていないので、付けてください。"

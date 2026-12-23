@@ -106,7 +106,7 @@ updated: 2026-12-19
 ---
 ```
 
-- `status` は `todo`・`partial`・`unverified`・`risk_accepted`・`not_applicable`・`done` の 6 つ。欄の意味と書き方は、スキルの [output.md](../../agent/security-checkup/references/output.md) に書く
+- `status` は `todo`・`partial`・`unverified`・`risk_accepted`・`not_applicable`・`done` の 6 つ。欄の意味と書き方は、スキルの [output.md](../../agent/skills/security-checkup/references/output.md) に書く
 - 値は、文章の言語が変わっても同じものを使う。日本語・英語のラベルは、一覧の画面で出し分ける
 - `role` は `engineer`・`admin`・`both` の 3 つ。役割の分け方と、`owner`・`tracking` をいつまでに決めるかは [ADR 0003](0003-v1-scope.md) に書く
 - 「Issue にしただけ」と「手つかず」は、状態を増やさずに `tracking` で見分ける
@@ -121,7 +121,7 @@ updated: 2026-12-19
 - 見るだけのものにし、画面からは編集できない。直すのは Markdown だけにする
 - 点検の結果を書き終えたあとに、エージェントが作って開き方を案内する。ToDo の状態を変えたら作り直す
 
-[ADR 0004](0004-repo-role-and-distribution.md) は、利用者の PC でこのリポジトリのコードを動かさないことを、Markdown を配る理由の 1 つにしている。`render.mjs` はその例外になるので、次の範囲に絞る。
+[ADR 0004](0004-repo-role-and-distribution.md) は、利用者の PC で動かすこのリポジトリのコードを、できるだけ少なくすると決めている。`render.mjs` は利用者の PC で動くので、次の範囲に絞る。
 
 - 依存パッケージを使わず、外部と通信しない。読むのは `todo/`、書くのは `index.html` だけにする
 - 置いて動かす前に、オーナーの了承をもらう
@@ -129,7 +129,7 @@ updated: 2026-12-19
 
 ### 7. 再点検では、前回の結果を引き継ぐ
 
-`.code4security/` があれば、オーナーに聞いたうえで引き継ぐ。最初からやり直すこともできる。手順はスキルの [recheck.md](../../agent/security-checkup/references/recheck.md) に書く。
+`.code4security/` があれば、オーナーに聞いたうえで引き継ぐ。最初からやり直すこともできる。手順はスキルの [recheck.md](../../agent/skills/security-checkup/references/recheck.md) に書く。
 
 - コマンドやファイルで分かる事実は、すべて確かめ直す
 - オーナーの答えは引き継ぐ。聞き直すのは、関係するところが変わったとき、事実と食い違うとき、答えに書いた期限か、答えてから 1 年が過ぎたときだけにする

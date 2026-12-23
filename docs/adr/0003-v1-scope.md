@@ -30,7 +30,7 @@ v1 はコーディングエージェントを使うことを前提にする。�
 
 **誰に渡すかの手がかりとして、作業を役割で分ける。** 「エンジニア」（リポジトリの中のコードや設定ファイルを変える）、「管理」（アカウント、organization、請求、外部サービスの管理画面の設定と運用。情シスの仕事に近い）、「両方」の 3 つにする。
 
-- Starter の項目には、目安として主な役割を付ける（[starter-items.md](../../agent/security-checkup/references/starter-items.md)）
+- Starter の項目には、目安として主な役割を付ける（[starter-items.md](../../agent/skills/security-checkup/references/starter-items.md)）
 - 点検の ToDo には、そのプロジェクトで残っている作業を見て役割を付ける。「両方」の ToDo は 1 つのままにし、「やること」を役割ごとに分けて書く
 
 Claude Code・Codex・Cursor・GitHub Copilot で使えるようにし、イベントの前にこの 4 つで最後まで試す。README と告知の最初に、コーディングエージェントが要ると書く。エージェントを使っていない人のために、v1 で新しいもの（CLI・Viewer など）は作らない。
@@ -38,7 +38,7 @@ Claude Code・Codex・Cursor・GitHub Copilot で使えるようにし、イベ�
 v1 に含めるもの:
 
 - `guide/`: 項目データとスキーマ v2（[ADR 0005](0005-schema-v2-and-project-state.md)）
-- `agent/`: エージェントに読ませる、対策ごとの Markdown。何を・なぜ設定するか、使えるツール、公式ドキュメントとセットアップガイドへのリンクを書く（特定の AI 製品に依存しない。[ADR 0004](0004-repo-role-and-distribution.md)）
+- `agent/`: エージェントにインストールしてもらうスキル。対策ごとの Markdown に、何を・なぜ設定するか、使えるツール、公式ドキュメントとセットアップガイドへのリンクを書く（特定の AI 製品に依存しない。[ADR 0004](0004-repo-role-and-distribution.md)）
 - `kit/`: ルーチン項目の設定テンプレ
 - `checker/`: 毎週の横断チェック
 - 日本語の導入手順書
@@ -51,7 +51,7 @@ v1 に含めないもの:
 - 見つかったものを仕分けて直していく運用（トリアージ）。今の checker が見つけたものを Issue にする動きはそのまま残し、v1 では手を加えない
 - OWASP・IPA などとの対応表。代わりに、対策ごとに書く Markdown の中に、参照先（OWASP・IPA などの該当箇所）へのリンクを入れ、「なぜ必要か」を人が辿れるようにする（[#21](https://github.com/codeforjapan/code4security/issues/21)）
 - 他人の OSS を見て回る取り組みと、修正への報酬
-- plugin・skill・MCP サーバー。v1 では Markdown を配る（[ADR 0004](0004-repo-role-and-distribution.md)）
+- MCP サーバー。v1 ではスキルを配る（[ADR 0004](0004-repo-role-and-distribution.md)）
 
 GitHub 以外（Slack・Google Workspace・Notion・独自ドメインなど）の項目も v1 に入れる。CfJ の運営に必要なので CfJ のメンバーが担当し、Issue にはするがコミュニティには依頼しない（`cfj-internal` ラベル）。
 
@@ -123,3 +123,4 @@ GitHub 以外（Slack・Google Workspace・Notion・独自ドメインなど）�
 
 - 点検した日の目標を、「設定まで終える」から「担当と追跡先が決まる」に変えた（[#52](https://github.com/codeforjapan/code4security/issues/52)）
 - 作業を「エンジニア」「管理」「両方」の役割で分けることにした（[#53](https://github.com/codeforjapan/code4security/issues/53)）
+- `agent/` を、URL で読ませる Markdown から、インストールしてもらうスキルに変え、「v1 に含めないもの」から plugin と skill を外した（[ADR 0004](0004-repo-role-and-distribution.md)）

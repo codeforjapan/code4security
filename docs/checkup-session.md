@@ -1,13 +1,13 @@
 # 点検から対策までの進め方
 
-自分のプロジェクトのリポジトリを、コーディングエージェントといっしょに点検し、見つかった穴を塞いでいくまでの手順です。点検には [`agent/security-checkup/`](../agent/security-checkup/SKILL.md) のスキルを使います。
+自分のプロジェクトのリポジトリを、コーディングエージェントといっしょに点検し、見つかった穴を塞いでいくまでの手順です。点検には [`agent/skills/security-checkup/`](../agent/skills/security-checkup/SKILL.md) のスキルを使います。
 
 ## 全体の流れ
 
 | 段階 | すること | 決めるのは |
 |---|---|---|
 | 0. 準備 | エージェント、CLI、点検するリポジトリを用意する | 自分 |
-| 1. スキルを読ませる | エージェントに `security-checkup` を読ませる | 自分 |
+| 1. スキルを入れる | エージェントに `security-checkup` のスキルを入れる | 自分 |
 | 2. 点検する | エージェントの質問に答え、守るもの・脅威・優先する対策と、その担当を決める。結果は `.code4security/` に残る | 自分（エージェントは調べて案を出す） |
 | 3. ToDo を片づける | `.code4security/todo/` の ToDo を、優先度の高いものから 1 つずつ直す | 自分（エージェントは差分を見せて承認を待つ） |
 | 4. 終わったら | 残りの ToDo を次に回し、気づいたことを伝える | 自分 |
@@ -27,7 +27,7 @@
   ```sh
   gh auth status
   ```
-  ログインしていなければ `gh auth login` を実行します
+  ログインしていなければ `gh auth login` を実行します。`gh` でスキルを入れるときは、2.91.0 以上が要ります（`gh --version` で確かめられます）
 - **Gitleaks（あれば）**: Git の履歴にキーが残っていないかを調べます。入れなくても点検はできますが、その項目は「未確認」になります。[入れ方](https://github.com/gitleaks/gitleaks#installing)
 
 ### あるとよいこと
@@ -36,35 +36,84 @@
 - **運用を知っている人**: どこに公開しているか、誰がデータを入れるか、どの外部サービスを使っているか、といった質問に答えられる人がいると早く進みます
 - **担当を決められる人**: 最後に、誰がどの対策をやるかを決めます。その場にいなければ、あとで聞く相手だけ決めておきます
 
-## 1. スキルを読ませる
+## 1. スキルを入れる
 
-方法は 2 つあります。どちらでも中身は同じです。どちらも、版はタグ `v0.2.0` を指定します。`main` にすると、途中で中身が変わり、点検の結果も変わることがあります。
+使っているエージェントに合わせて、どれか 1 つの方法で入れます。中身はどれも同じです。2 つの方法で入れると、同じスキルが重なって出るので、1 つにします。点検するリポジトリには、ファイルが増えません。
 
-### A. URL を渡す（何も入れずに使える）
+**前にフォルダをコピーして入れた人は、先にそのフォルダを消します。** 残っていると、古い版が使われて、前回の点検の結果を上書きすることがあります。Claude Code なら `~/.claude/skills/security-checkup` です。自分で書き換えたところがあれば、写しを取ってから消します。
 
-点検したいリポジトリでエージェントを開き、次のように頼みます。
+| 使っているもの | 入れ方 |
+|---|---|
+| Claude Code（ターミナル・VS Code）、Claude デスクトップの Code | [A. plugin](#a-plugin-として入れる) |
+| Claude デスクトップの Cowork | [A. plugin](#a-plugin-として入れる)（claude.ai のアカウントに足す） |
+| Codex、GitHub Copilot CLI | [A. plugin](#a-plugin-として入れる) |
+| Cursor、VS Code の GitHub Copilot、そのほか | [B. `gh skill`](#b-gh-skill-で入れる) |
+| 上の方法が使えないとき | [C. `npx skills`](#c-npx-skills-で入れる) |
 
-```
-https://github.com/codeforjapan/code4security/tree/v0.2.0/agent/security-checkup
-の SKILL.md と、そこからリンクしている references/ の Markdown をすべて読み、
-その手順に従って、このリポジトリのセキュリティ点検をしてください。
-```
+入れたら、点検したいリポジトリでエージェントを開き、「セキュリティ点検をしたい」と頼みます。スキルが見つからないと言われたら、エージェントを開き直します。
 
-エージェントがリンク先を読みにいけないときは、B を使います。
+点検では、リポジトリのファイルを読み、`git` や `gh` を動かします。claude.ai や ChatGPT のチャットだけでは、点検できません。
 
-### B. skill として入れる
+### A. plugin として入れる
 
-スキルのディレクトリを、エージェントの skill の置き場所にコピーします。Claude Code なら、点検するリポジトリにファイルを足さないよう、自分のホームの下に置くのがおすすめです。
+**Claude Code**
 
 ```sh
-git clone --depth 1 --branch v0.2.0 https://github.com/codeforjapan/code4security.git ~/code4security
-mkdir -p ~/.claude/skills
-cp -r ~/code4security/agent/security-checkup ~/.claude/skills/
+claude plugin marketplace add codeforjapan/code4security
+claude plugin install code4security@code4security
 ```
 
-ほかのエージェントでは、それぞれのドキュメントにある Agent Skills の置き場所に置きます。
+ここで入れると、同じ PC の Claude デスクトップの Code と VS Code の拡張機能でも使えます。
 
-入れたら、点検したいリポジトリでエージェントを開き、「セキュリティ点検をしたい」と頼みます。
+**Claude デスクトップ（画面から入れるとき）**
+
+1. サイドバーの「Plugins」（「Customize」と出ていれば、その中の「Plugins」）を開きます
+2. 「Add」→「Add marketplace」を選び、`codeforjapan/code4security` と入れます
+3. 一覧に出る `code4security` を足します
+
+claude.ai のアカウントに足されるので、Cowork でも Claude Code でも使えます。Team と Enterprise のプランでは、管理者が追加を止めていることがあります。Cowork では、点検するリポジトリのフォルダをつなぎます。`gh` でログインしていない環境では、GitHub の設定の項目が「未確認」になるので、Claude Code か Claude デスクトップの Code をおすすめします。
+
+**Codex**
+
+```sh
+codex plugin marketplace add codeforjapan/code4security
+codex plugin add code4security@code4security
+```
+
+**GitHub Copilot CLI**
+
+```sh
+copilot plugin marketplace add codeforjapan/code4security
+copilot plugin install code4security@code4security
+```
+
+### B. `gh skill` で入れる
+
+`gh` の 2.91.0 以上が要ります。`--agent` には、使っているエージェント（`cursor`・`github-copilot`・`claude-code`・`codex` など）を書きます。ほかの値は、`gh skill install --help` で見られます。
+
+```sh
+gh skill install codeforjapan/code4security security-checkup --agent cursor --scope user
+```
+
+### C. `npx skills` で入れる
+
+Node.js があれば、[`skills`](https://github.com/vercel-labs/skills) でも入れられます。どのエージェントに入れるかを聞かれるので、選びます。
+
+```sh
+npx skills add codeforjapan/code4security#release --skill security-checkup --global
+```
+
+### スキルを新しくする
+
+もう一度点検する前に、入れたときと同じ方法で新しくします。
+
+| 入れ方 | 新しくするコマンド |
+|---|---|
+| Claude Code | `claude plugin marketplace update code4security` のあと、`claude plugin update code4security@code4security` |
+| Codex | `codex plugin marketplace upgrade code4security` のあと、`codex plugin add code4security@code4security` |
+| GitHub Copilot CLI | `copilot plugin marketplace update code4security` のあと、`copilot plugin update code4security@code4security` |
+| `gh skill` | `gh skill update security-checkup` |
+| `npx skills` | `npx skills update security-checkup --global` |
 
 ## 2. 点検する
 
@@ -129,11 +178,10 @@ cp -r ~/code4security/agent/security-checkup ~/.claude/skills/
 1 つの ToDo につき、ブランチと PR を 1 つにします。差分が小さいほど、レビューで見落としにくくなります。
 
 1. ブランチを切ります
-2. エージェントに、ToDo と、そのもとになった項目のファイルを読ませます。次のプロンプトの `<ID>` と `<項目の ID>` を書き換えて渡します
+2. エージェントに、ToDo と、そのもとになった項目のファイルを読ませます。一覧の「プロンプトをコピー」でコピーするか、次のプロンプトの `<ID>` と `<項目の ID>` を書き換えて渡します
    ```
    .code4security/todo/<ID>.md を読んでください。
-   Starter の項目「<項目の ID>」のファイル
-   （https://github.com/codeforjapan/code4security/tree/v0.2.0/agent/security-checkup/references/items/ の中）も読んでください。
+   security-checkup のスキルが入っていれば、その references/items/ にある、Starter の項目「<項目の ID>」のファイルも読んでください。
    「やること」を進めてください。ファイルや設定を変える前に、差分か実行するコマンドを見せて、承認を待ってください。
    終わったら「済んだかの確かめ方」で確かめ、.code4security/README.md の「進め方」に従って記録してください。
    ```
@@ -168,7 +216,7 @@ cp -r ~/code4security/agent/security-checkup ~/.claude/skills/
 
 設定は、知らないうちに戻っていることがあります。1 か月に 1 度と、機能や使うサービスが大きく変わったときに、もう一度点検するのがおすすめです。
 
-頼み方は 1 回目と同じですが、**引き継ぎには、v0.2.0 より新しい版のスキルが要ります**。v0.2.0 には引き継ぐ手順がなく、前回の結果を上書きすることがあります。URL で頼むときはタグを新しい版に替え、skill として入れたときは入れ直してから頼みます。`.code4security/` に前回の結果があれば、エージェントが見つけて、引き継ぐかを聞いてきます。「引き継ぐ」を選ぶと、次のように進みます。
+頼み方は 1 回目と同じですが、**引き継ぎには、v0.2.0 より新しい版のスキルが要ります**。v0.2.0 には引き継ぐ手順がなく、前回の結果を上書きすることがあります。先に[スキルを新しくして](#スキルを新しくする)から頼みます。前に URL を渡して点検した人や、フォルダをコピーして入れた人は、[スキルを入れる](#1-スキルを入れる)ところから始めます。`.code4security/` に前回の結果があれば、エージェントが見つけて、引き継ぐかを聞いてきます。「引き継ぐ」を選ぶと、次のように進みます。
 
 - **設定やコードで分かること**は、すべて確かめ直します。会話に出るのは、変わったところだけです。済んだはずの対策が崩れていれば、最初に知らせます
 - **前に答えたこと**は、聞き直しません。聞き直すのは、関係するところが変わったとき、確かめた事実と食い違うとき、答えに書いた期限か、答えてから 1 年が過ぎたときだけです
@@ -183,6 +231,6 @@ cp -r ~/code4security/agent/security-checkup ~/.claude/skills/
 ## 参考
 
 - [agent/README.md](../agent/README.md): スキルの入れ方と直し方
-- [security-checkup の SKILL.md](../agent/security-checkup/SKILL.md): エージェントが従う手順
-- [出力の形](../agent/security-checkup/references/output.md): `.code4security/` のファイルの中身
+- [security-checkup の SKILL.md](../agent/skills/security-checkup/SKILL.md): エージェントが従う手順
+- [出力の形](../agent/skills/security-checkup/references/output.md): `.code4security/` のファイルの中身
 - [ADR 0004: このリポジトリの役割と配り方](adr/0004-repo-role-and-distribution.md)

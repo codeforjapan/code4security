@@ -1,12 +1,12 @@
-# agent/ のスクリプト（ToDo の一覧を作る render.mjs）のテストを動かす
+# agent/ のテストと、マージしたらリリースできる形かを確かめる
 name: agent
 
 on:
   push:
     branches: [main]
-    paths: [agent/**, .github/workflows/agent.yml]
+    paths: [agent/**, .claude-plugin/**, .github/scripts/**, .github/workflows/agent*.yml]
   pull_request:
-    paths: [agent/**, .github/workflows/agent.yml]
+    paths: [agent/**, .claude-plugin/**, .github/scripts/**, .github/workflows/agent*.yml]
   workflow_dispatch:
 
 permissions:
@@ -20,5 +20,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # render.mjs は Node.js の標準の機能だけを使うので、ランナーに入っている Node.js で動かす
-      - run: node --test agent/test/render.test.mjs
+      # Node.js の標準の機能だけを使うので、ランナーに入っている Node.js で動かす
+      - run: node --test agent/test/render.test.mjs .github/scripts/release-agent.test.mjs
+      - name: スキルの仕様に合っているかを確かめる
+        run: gh skill publish agent --dry-run
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: マージすると出る版を見せる
+        shell: bash # スクリプトの失敗を tee で隠さない（pipefail が付く）
+        run: node .github/scripts/release-agent.mjs --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
