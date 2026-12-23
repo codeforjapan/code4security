@@ -1,0 +1,20 @@
+{
+  "name": "code4security",
+  "description": "Code for Security: 小規模なプロジェクトのためのセキュリティ点検",
+  "owner": {
+    "name": "Code for Japan",
+    "url": "https://github.com/codeforjapan/code4security"
+  },
+  "plugins": [
+    {
+      "name": "code4security",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/codeforjapan/code4security.git",
+        "path": "agent",
+        "ref": "release"
+      },
+      "description": "自分のプロジェクトのリポジトリを AI といっしょに点検し、優先して入れる対策と担当を決める"
+    }
+  ]
+}

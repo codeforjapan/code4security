@@ -61,27 +61,27 @@
 
 前回の結果は、今動かしているスキルの版の形に書き直す。版は、このスキルを配っているリポジトリのタグで比べる。
 
-1. **今の版を確かめる。** URL で読んでいるなら、URL のタグが今の版。URL が `main` などのブランチなら、`git ls-remote https://github.com/codeforjapan/code4security <ブランチ>` で出るコミットを今の版とし、README.md にもコミットを書く（ブランチの名前では、あとで比べられない）。skill として入れているなら、タグごとのファイルと中身を比べる
-   - `git ls-remote --tags --refs https://github.com/codeforjapan/code4security` で、タグの一覧を見る
-   - 新しいタグから順に、次の 2 つの値が同じかを見る。`SKILL.md` と `references/output.md` の両方が同じになった、いちばん新しいタグが今の版
-     ```sh
-     tr -d '\r' < <スキルのフォルダ>/SKILL.md | git hash-object --stdin
-     curl -fsSL https://raw.githubusercontent.com/codeforjapan/code4security/<タグ>/agent/security-checkup/SKILL.md | git hash-object --stdin
-     ```
-     `tr` は、Windows で clone したときに変わる改行をそろえるため
-   - どのタグとも違えば、版は「不明（タグにない版）」と書き、オーナーに伝える
+1. **今の版を確かめる。** [今の版の調べ方](#今の版の調べ方)で調べる
 2. **前回の版と比べる。** 前回の版は、README.md の「Starter の版」にある
    - 同じ: 書き直さない
    - 前回のほうが古い: 3 に進む
    - 前回のほうが新しい: 古い形に戻すと、書いてあることが失われる。オーナーに伝え、スキルを新しくしてから再点検してもらう
    - コミットなどで新旧が分からない、版が `main` のようなブランチの名前か「不明」、または GitHub を読めない: 前回のファイルを、今の[出力の形](output.md)と見比べ、違うところを 3 と同じように直す
-3. **形の違いを調べ、書き直す。** `https://raw.githubusercontent.com/codeforjapan/code4security/<前回の版>/agent/security-checkup/references/output.md` を読み、今の output.md との違いを見る。違うところを、[書き出す](#書き出す)ときに今の形に直す
+3. **形の違いを調べ、書き直す。** 前回の版の output.md を読み、今の output.md との違いを見る。場所は `https://raw.githubusercontent.com/codeforjapan/code4security/<前回の版>/<パス>/references/output.md` で、`<パス>` は、v0.2.0 までは `agent/security-checkup`、そのあとは `agent/skills/security-checkup`。違うところを、[書き出す](#書き出す)ときに今の形に直す
    - 書いてあることは消さず、今の形の決まった場所に移す。移す場所がないものは、オーナーに伝える
    - 新しく増えた欄は、前回の結果から分かるものだけを埋める。分からないものを推測で埋めない。`role` は、残っている作業を見て[役割の決め方](starter-items.md#主な役割)で付ける。`updated` は必須なので、「進み具合」の最後の日付、なければ前回の点検の日を入れる
    - 同じことが 2 か所にあって食い違うときは、確かめ直した結果に合わせる
    - README.md の「進め方」「ファイルの説明」も、今の版の文に替える
 
 例: v0.2.0 は、ToDo の状態と優先度を、本文の先頭の箇条書きと README.md の索引に書いていた。今の形では、`todo/<ID>.md` の先頭の欄に移し、索引をなくす。
+
+### 今の版の調べ方
+
+初めての点検で README.md の「Starter の版」を書くときも、この手順で調べる。
+
+どの方法で入れても、`SKILL.md` の先頭の `metadata` にある `version` が今の版。`0.3.0` なら、タグと同じ `v0.3.0` と書く。
+
+`version` がなければ、配布していない版（手元で直したものなど）なので、「不明（配布していない版）」と書き、オーナーに伝える。
 
 ## フェーズ 1: 守るものと脅威
 

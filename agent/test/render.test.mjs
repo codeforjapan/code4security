@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { LABELS, markdown, parse, render } from "../security-checkup/scripts/render.mjs";
+import { LABELS, markdown, parse, render } from "../skills/security-checkup/scripts/render.mjs";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 const todo = (fields = {}, body = "本文") =>
@@ -28,7 +28,7 @@ const run = (t, files) => {
   const dir = mkdtempSync(join(tmpdir(), "c4s-"));
   t.after(() => rmSync(dir, { recursive: true }));
   mkdirSync(join(dir, "todo"));
-  copyFileSync(at("../security-checkup/scripts/render.mjs"), join(dir, "render.mjs"));
+  copyFileSync(at("../skills/security-checkup/scripts/render.mjs"), join(dir, "render.mjs"));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, "todo", name), text);
   return { dir, ...spawnSync(process.execPath, [join(dir, "render.mjs")], { encoding: "utf8" }) };
 };
@@ -53,7 +53,7 @@ test("誤りをまとめて出す", () => {
 });
 
 test("スキルの出力の形にある見本を読める", () => {
-  const sample = readFileSync(at("../security-checkup/references/output.md"), "utf8").match(/\n(---\ntitle:[\s\S]*?\n---\n)/)[1];
+  const sample = readFileSync(at("../skills/security-checkup/references/output.md"), "utf8").match(/\n(---\ntitle:[\s\S]*?\n---\n)/)[1];
   const t = ok(sample);
   assert.equal(t.item, "repo-protection");
   assert.equal(t.tracking.length, 2);
@@ -177,7 +177,7 @@ test("誤りがあれば index.html を作らない", (t) => {
 });
 
 test("写さずに動かしたら、やり方を伝えて止まる", () => {
-  const r = spawnSync(process.execPath, [at("../security-checkup/scripts/render.mjs")], { encoding: "utf8" });
+  const r = spawnSync(process.execPath, [at("../skills/security-checkup/scripts/render.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /\.code4security/);
 });

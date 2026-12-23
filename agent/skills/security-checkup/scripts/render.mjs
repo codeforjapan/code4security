@@ -31,7 +31,7 @@ export const LABELS = {
     none: "なし", unassigned: "未定", empty: "当てはまる ToDo はありません。",
     custom: "独自（Starter の項目の外）", copy: "コピー", copy_prompt: "プロンプトをコピー", copied: "コピーしました", copy_failed: "コピーできませんでした",
     prompt: ".code4security/todo/{file} を読んでください。\n{ref}「やること」を進めてください。ファイルや設定を変える前に、差分か実行するコマンドを見せて、承認を待ってください。\n終わったら「済んだかの確かめ方」で確かめ、.code4security/README.md の「進め方」に従って記録してください。",
-    prompt_ref: "Starter の項目「{item}」のファイル（https://github.com/codeforjapan/code4security/tree/<版>/agent/security-checkup/references/items/ の中）も読んでください。<版> は、.code4security/README.md の「Starter の版」に置き換えます。\n",
+    prompt_ref: "security-checkup のスキルが入っていれば、その references/items/ にある、Starter の項目「{item}」のファイルも読んでください。\n",
   },
   en: {
     h1a: "Security checkup ", h1b: "to-dos", list: "To-do list",
@@ -46,7 +46,7 @@ export const LABELS = {
     none: "None", unassigned: "Unassigned", empty: "No matching to-dos.",
     custom: "Custom (outside Starter)", copy: "Copy", copy_prompt: "Copy prompt", copied: "Copied", copy_failed: "Could not copy",
     prompt: "Read .code4security/todo/{file}.\n{ref}Then carry out the steps it lists. Before changing any file or setting, show me the diff or the command and wait for my approval.\nWhen finished, check the result the way the file describes, and record it by following the instructions in .code4security/README.md.",
-    prompt_ref: "Also read the file for the Starter item \"{item}\" (in https://github.com/codeforjapan/code4security/tree/<version>/agent/security-checkup/references/items/). Replace <version> with the Starter version recorded in .code4security/README.md.\n",
+    prompt_ref: "If the security-checkup skill is installed, also read the file for the Starter item \"{item}\" in its references/items/ directory.\n",
   },
 };
 

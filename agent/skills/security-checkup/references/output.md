@@ -55,7 +55,7 @@
 
 - 点検した日: 2026-11-17
 - リポジトリ: <o>/<r>@<コミット>
-- Starter の版: <このスキルを読んだ版（タグかコミット）>
+- Starter の版: <今動かしているスキルの版。[調べ方](recheck.md#今の版の調べ方)>
 - 点検したエージェント: <エージェントとモデル>
 
 ## 進め方
@@ -226,8 +226,9 @@ updated: 2026-12-19
 `todo/` のファイルから、ToDo の一覧を作る。どちらもエージェントが中身を書かず、スキルのスクリプトを使う。
 
 1. スキルの [scripts/render.mjs](../scripts/render.mjs) を、中身を変えずに `.code4security/render.mjs` に写す。読んで書き直すと中身が変わることがあるので、コマンドで写す
-   - skill として入れているとき: `cp <スキルのフォルダ>/scripts/render.mjs .code4security/render.mjs`
-   - URL で読んでいるとき: `curl -fsSL https://raw.githubusercontent.com/codeforjapan/code4security/<版>/agent/security-checkup/scripts/render.mjs -o .code4security/render.mjs`。`<版>` は、README.md の「Starter の版」と同じにする
+   ```sh
+   cp <スキルのフォルダ>/scripts/render.mjs .code4security/render.mjs
+   ```
 2. `node .code4security/render.mjs` を動かす。`index.html` ができる
 3. 誤りが出たら、示された `todo/` のファイルを直して、もう一度動かす
 
