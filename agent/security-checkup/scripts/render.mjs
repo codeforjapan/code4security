@@ -13,7 +13,8 @@ import { fileURLToPath } from "node:url";
 const STATUSES = ["todo", "partial", "unverified", "risk_accepted", "not_applicable", "done"];
 const PRIORITIES = ["high", "medium", "low"];
 const EFFORTS = ["small", "medium", "large"];
-const KEYS = ["title", "priority", "order", "status", "effort", "item", "tracking", "owner", "updated"];
+const ROLES = ["engineer", "admin", "both"];
+const KEYS = ["title", "priority", "order", "status", "effort", "item", "role", "tracking", "owner", "updated"];
 const CLOSED = ["done", "not_applicable", "risk_accepted"];
 
 export const LABELS = {
@@ -23,9 +24,10 @@ export const LABELS = {
     warn: "まだ対策していない穴の一覧です。公開の場所に置かないでください。",
     open: "残り", all: "すべて", todo: "未着手", partial: "一部済み", unverified: "未確認",
     risk_accepted: "リスクを受け入れる", not_applicable: "対象外", done: "済み",
-    c_priority: "優先度", c_todo: "ToDo", c_status: "状態", c_tracking: "追跡先", c_owner: "担当", c_updated: "更新日",
+    c_priority: "優先度", c_todo: "ToDo", c_status: "状態", c_role: "役割", c_tracking: "追跡先", c_owner: "担当", c_updated: "更新日",
     p_high: "高", p_medium: "中", p_low: "低", e_small: "小", e_medium: "中", e_large: "大",
-    f_priority: "優先度: すべて", f_owner: "担当: すべて", effort: "作業の量", item: "Starter の項目",
+    r_engineer: "エンジニア", r_admin: "管理", r_both: "両方", assigned: "優先度が高・中の残りの ToDo のうち、担当と追跡先が決まったもの: {t}",
+    f_priority: "優先度: すべて", f_role: "役割: すべて", f_owner: "担当: すべて", effort: "作業の量", item: "Starter の項目",
     none: "なし", unassigned: "未定", empty: "当てはまる ToDo はありません。",
     custom: "独自（Starter の項目の外）", copy: "コピー", copy_prompt: "プロンプトをコピー", copied: "コピーしました", copy_failed: "コピーできませんでした",
     prompt: ".code4security/todo/{file} を読んでください。\n{ref}「やること」を進めてください。ファイルや設定を変える前に、差分か実行するコマンドを見せて、承認を待ってください。\n終わったら「済んだかの確かめ方」で確かめ、.code4security/README.md の「進め方」に従って記録してください。",
@@ -37,9 +39,10 @@ export const LABELS = {
     warn: "This lists security gaps that are not fixed yet. Do not put it anywhere public.",
     open: "Remaining", all: "All", todo: "Not started", partial: "Partly done", unverified: "Unverified",
     risk_accepted: "Risk accepted", not_applicable: "Not applicable", done: "Done",
-    c_priority: "Priority", c_todo: "To-do", c_status: "Status", c_tracking: "Tracked in", c_owner: "Owner", c_updated: "Updated",
+    c_priority: "Priority", c_todo: "To-do", c_status: "Status", c_role: "Role", c_tracking: "Tracked in", c_owner: "Owner", c_updated: "Updated",
     p_high: "High", p_medium: "Medium", p_low: "Low", e_small: "Small", e_medium: "Medium", e_large: "Large",
-    f_priority: "Priority: all", f_owner: "Owner: all", effort: "Effort", item: "Starter item",
+    r_engineer: "Engineer", r_admin: "Admin", r_both: "Both", assigned: "Remaining high and medium to-dos with an owner and a tracking place: {t}",
+    f_priority: "Priority: all", f_role: "Role: all", f_owner: "Owner: all", effort: "Effort", item: "Starter item",
     none: "None", unassigned: "Unassigned", empty: "No matching to-dos.",
     custom: "Custom (outside Starter)", copy: "Copy", copy_prompt: "Copy prompt", copied: "Copied", copy_failed: "Could not copy",
     prompt: "Read .code4security/todo/{file}.\n{ref}Then carry out the steps it lists. Before changing any file or setting, show me the diff or the command and wait for my approval.\nWhen finished, check the result the way the file describes, and record it by following the instructions in .code4security/README.md.",
@@ -82,7 +85,7 @@ export function parse(text, file, errors = []) {
     else t[key] = unquote(raw);
   }
   if (!t.title) err("title がありません", "title is required");
-  for (const [key, allowed, required] of [["status", STATUSES, true], ["priority", PRIORITIES, true], ["effort", EFFORTS, false]]) {
+  for (const [key, allowed, required] of [["status", STATUSES, true], ["priority", PRIORITIES, true], ["effort", EFFORTS, false], ["role", ROLES, false]]) {
     if (!t[key]) { if (required) err(`${key} がありません`, `${key} is required (${allowed.join(", ")})`); }
     else if (!allowed.includes(t[key])) err(`${key} に「${t[key]}」は使えません`, `use one of: ${allowed.join(", ")}`);
   }
@@ -211,7 +214,7 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.35;color:var(--ink);margin:0 0 1
 .bar{display:flex;align-items:end;gap:20px;margin-bottom:10px}
 h2{flex:1;margin:0;font-size:18px;color:var(--ink)}
 select{padding:6px 2px;border-bottom:1.5px solid var(--muted);font-size:14px;max-width:100%}
-.row,.head{display:grid;grid-template-columns:4.2em minmax(0,1fr) 9em 13em 6.5em 6.5em;gap:18px;align-items:baseline}
+.row,.head{display:grid;grid-template-columns:4.2em minmax(0,1fr) 8.5em 5.5em 12em 6.5em 6.5em;gap:18px;align-items:baseline}
 .head{padding:8px 0;border-top:2px solid var(--line);color:var(--muted)}.head span{font-size:13px}
 .row{padding:16px 0}details{border-top:1.5px solid var(--line)}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
@@ -220,7 +223,7 @@ details[open]{border-top-color:var(--honey);border-top-width:3px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .t{font-size:17px;font-weight:700;color:var(--ink);line-height:1.6}.closed .t{font-weight:500;color:var(--muted)}
 .p-high span{font-weight:700;color:var(--ink);background:linear-gradient(transparent 60%,var(--honey) 60%);padding:0 3px}
-.p,.s,.k,.o,.d{font-size:14px}.none,.d{color:var(--muted)}.d{font-variant-numeric:tabular-nums}
+.p,.s,.r,.k,.o,.d{font-size:14px}.none,.d{color:var(--muted)}.d{font-variant-numeric:tabular-nums}
 .body{padding:0 0 36px calc(4.2em + 18px);max-width:900px}
 .body h3{font-size:14px;color:var(--ht);margin:22px 0 4px}.body p,.body ul,.body ol{margin:4px 0}.body ul,.body ol{padding-left:1.5em}
 .facts{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:2px 22px}
@@ -236,13 +239,13 @@ blockquote{margin:6px 0;padding-left:14px;border-left:3px solid var(--line)}
 #empty{color:var(--muted);padding:24px 0;border-top:1.5px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:820px){body{padding:24px 20px 64px}.head{display:none}.top{margin-bottom:28px}.counts{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:16px;margin:28px 0}.counts b{font-size:28px}.bar{flex-wrap:wrap}h2{flex-basis:100%}
-.row{display:flex;flex-wrap:wrap;gap:2px 14px}.t{flex:1 1 calc(100% - 5em)}.p{width:3.6em}.o.none,.k.none{display:none}.body{padding-left:0}}
+.row{display:flex;flex-wrap:wrap;gap:2px 14px}.t{flex:1 1 calc(100% - 5em)}.p{width:3.6em}.o.none,.k.none,.r.none{display:none}.body{padding-left:0}}
 @media print{.lang,[data-copy],[data-prompt],.bar select{display:none}}
 `;
 
 const JS = `
 const L=JSON.parse(document.querySelector("#labels").textContent),$=(q)=>[...document.querySelectorAll(q)];
-const rows=$("details"),btns=$("[data-s]"),langs=$("[data-lang]"),[pr]=$("#pr"),[ow]=$("#ow"),[empty]=$("#empty");
+const rows=$("details"),btns=$("[data-s]"),langs=$("[data-lang]"),[pr]=$("#pr"),[ow]=$("#ow"),[ro]=$("#ro"),[empty]=$("#empty");
 let s="open";
 function setLang(l){
   document.documentElement.lang=l;
@@ -255,7 +258,7 @@ function apply(){
   let n=0;
   for(const r of rows){
     const d=r.dataset;
-    const ok=(s==="all"||(s==="open"?d.open==="1":d.st===s))&&(!pr.value||d.p===pr.value)&&(!ow.value||(ow.value==="-"?!d.o:d.o===ow.value.slice(1)));
+    const ok=(s==="all"||(s==="open"?d.open==="1":d.st===s))&&(!pr.value||d.p===pr.value)&&(!ro.value||d.r===ro.value||d.r==="both")&&(!ow.value||(ow.value==="-"?!d.o:d.o===ow.value.slice(1)));
     r.hidden=!ok;n+=ok;
   }
   for(const b of btns)b.setAttribute("aria-pressed",b.dataset.s===s);
@@ -277,12 +280,17 @@ function prompt(d){
 }
 for(const b of $("[data-copy]"))b.onclick=()=>copy(b,b.previousElementSibling.textContent);
 for(const b of $("[data-prompt]"))b.onclick=()=>copy(b,prompt(b.dataset));
-pr.onchange=ow.onchange=apply;
+pr.onchange=ro.onchange=ow.onchange=apply;
 for(const e of $(".js"))e.hidden=false;
 let saved;try{saved=localStorage.getItem("c4s-lang")}catch{}
 setLang(L[saved]?saved:document.documentElement.lang);
 apply();
 `;
+
+const isOpen = (t) => !CLOSED.includes(t.status);
+// 点検した日の目標: 優先度が高・中の残りの ToDo に、担当と追跡先がある（ADR 0003）
+const isAssignTarget = (t) => isOpen(t) && t.priority !== "low";
+const isAssigned = (t) => Boolean(t.owner && t.tracking.length);
 
 export function render(todos, now) {
   todos = [...todos].sort((a, b) =>
@@ -291,13 +299,14 @@ export function render(todos, now) {
   // 初めの表示は ToDo の言語に合わせる（かながあれば日本語）。画面で切り替えられる
   const lang = !todos.length || todos.some((t) => /[ぁ-んァ-ン]/.test(t.title)) ? "ja" : "en";
   const l = (key, tag = "span", attr = "") => `<${tag} data-i="${key}"${attr}>${LABELS[lang][key].replace("{t}", () => esc(now))}</${tag}>`;
-  const isOpen = (t) => !CLOSED.includes(t.status);
+  const targets = todos.filter(isAssignTarget);
+  const progress = `${targets.filter(isAssigned).length} / ${targets.length}`;
   const count = (f) => todos.filter(f).length;
   const btn = (key, n) => `<button type="button" data-s="${key}" aria-pressed="false"><b>${n}</b>${l(key)}</button>`;
   const owners = [...new Set(todos.map((t) => t.owner).filter(Boolean))].sort();
   const row = (t) => `
-<details class="${isOpen(t) ? "" : "closed"}" data-st="${t.status}" data-p="${t.priority}" data-o="${esc(t.owner ?? "")}" data-open="${isOpen(t) ? 1 : 0}">
-<summary class="row"><span class="p p-${t.priority}">${l(`p_${t.priority}`)}</span><span class="t">${esc(t.title)}</span><span class="s">${l(t.status)}</span><span class="k${t.tracking.length ? "" : " none"}">${t.tracking.length ? t.tracking.map(inline).join(" / ") : l("none")}</span><span class="o${t.owner ? "" : " none"}">${t.owner ? esc(t.owner) : l("unassigned")}</span><span class="d">${esc(t.updated ?? "")}</span></summary>
+<details class="${isOpen(t) ? "" : "closed"}" data-st="${t.status}" data-p="${t.priority}" data-r="${t.role ?? ""}" data-o="${esc(t.owner ?? "")}" data-open="${isOpen(t) ? 1 : 0}">
+<summary class="row"><span class="p p-${t.priority}">${l(`p_${t.priority}`)}</span><span class="t">${esc(t.title)}</span><span class="s">${l(t.status)}</span><span class="r${t.role ? "" : " none"}">${t.role ? l(`r_${t.role}`) : l("unassigned")}</span><span class="k${t.tracking.length ? "" : " none"}">${t.tracking.length ? t.tracking.map(inline).join(" / ") : l("none")}</span><span class="o${t.owner ? "" : " none"}">${t.owner ? esc(t.owner) : l("unassigned")}</span><span class="d">${esc(t.updated ?? "")}</span></summary>
 <div class="body"><div class="facts">${t.effort ? `<span>${l("effort")}: ${l(`e_${t.effort}`)}</span>` : ""}${t.item ? `<span>${l("item")}: ${t.item === "custom" ? l("custom") : esc(t.item)}</span>` : ""}<code>todo/${esc(t.file)}</code></div>
 ${isOpen(t) ? `<button type="button" class="ask js" hidden aria-live="polite" data-prompt="${esc(t.file)}"${t.item && t.item !== "custom" ? ` data-item="${t.item}"` : ""}>${l("copy_prompt")}</button>` : ""}
 ${markdown(t.body).replaceAll('<span data-i="copy"></span>', l("copy"))}</div>
@@ -311,10 +320,12 @@ ${markdown(t.body).replaceAll('<span data-i="copy"></span>', l("copy"))}</div>
 <h1>${l("h1a")}${l("h1b")}</h1>
 ${l("meta", "p", ` class="meta" data-t="${esc(now)}"`)}
 ${l("warn", "p", ' class="warn"')}
+${targets.length ? `<p class="meta"><span data-i="assigned" data-t="${progress}">${LABELS[lang].assigned.replace("{t}", progress)}</span></p>` : ""}
 <div class="counts js" hidden>${btn("open", count(isOpen))}${STATUSES.filter((s) => count((t) => t.status === s)).map((s) => btn(s, count((t) => t.status === s))).join("")}${btn("all", todos.length)}</div>
 <div class="bar">${l("list", "h2")}<select id="pr" class="js" data-a="c_priority" hidden>${l("f_priority", "option", ' value=""')}${PRIORITIES.map((p) => l(`p_${p}`, "option", ` value="${p}"`)).join("")}</select>
+<select id="ro" class="js" data-a="c_role" hidden>${l("f_role", "option", ' value=""')}${["engineer", "admin"].map((r) => l(`r_${r}`, "option", ` value="${r}"`)).join("")}</select>
 <select id="ow" class="js" data-a="c_owner" hidden>${l("f_owner", "option", ' value=""')}${owners.map((o) => `<option value="=${esc(o)}">${esc(o)}</option>`).join("")}${l("unassigned", "option", ' value="-"')}</select></div>
-<div class="head">${["priority", "todo", "status", "tracking", "owner", "updated"].map((c) => l(`c_${c}`)).join("")}</div>
+<div class="head">${["priority", "todo", "status", "role", "tracking", "owner", "updated"].map((c) => l(`c_${c}`)).join("")}</div>
 ${todos.map(row).join("")}
 ${l("empty", "p", ' id="empty" hidden')}
 <script type="application/json" id="labels">${JSON.stringify(LABELS).replaceAll("<", "\\u003c")}</script>
@@ -340,7 +351,7 @@ function main() {
   const now = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   const out = join(root, "index.html");
   writeFileSync(out, render(todos, now));
-  const open = todos.filter((t) => !CLOSED.includes(t.status)).length;
+  const open = todos.filter(isOpen).length;
   console.log(`${out}: ToDo ${todos.length} 件、残り ${open} 件 / ${todos.length} to-dos, ${open} remaining`);
   return 0;
 }

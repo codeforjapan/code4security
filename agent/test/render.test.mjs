@@ -130,6 +130,29 @@ test("優先度と order の順に並べ、残りを数える", () => {
   assert.equal(html.match(/data-prompt="/g).length, 2); // 済んだ ToDo にはプロンプトを出さない
 });
 
+test("役割を読み、一覧に出して絞り込めるようにする", () => {
+  assert.equal(ok(todo({ role: "admin" })).role, "admin");
+  assert.equal(errorsOf(todo({ role: "情シス" })).length, 1);
+  const html = render([ok(todo({ role: "both" })), ok(todo(), "b.md")], "");
+  assert.match(html, /data-r="both"/);
+  assert.match(html, /<span class="r"><span data-i="r_both">両方/);
+  assert.match(html, /<span class="r none">/); // 役割の欄がない前の版の ToDo も読める
+  assert.match(html, /<select id="ro"/);
+});
+
+test("担当と追跡先の両方がある、高・中の残りの ToDo だけをアサイン済みと数える", () => {
+  const set = { owner: "佐藤", tracking: '["#12"]' };
+  const html = render([
+    ok(todo(set), "1.md"),
+    ok(todo({ ...set, priority: "medium", owner: "" }), "2.md"),
+    ok(todo({ ...set, tracking: "[]" }), "3.md"),
+    ok(todo({ ...set, priority: "low" }), "4.md"),
+    ok(todo({ ...set, status: "done" }), "5.md"),
+  ], "");
+  assert.match(html, /data-i="assigned" data-t="1 \/ 3"/);
+  assert.ok(!render([ok(todo({ priority: "low" }))], "").includes('data-i="assigned"'));
+});
+
 test("日本語と英語のラベルがそろい、ToDo の言語で開く", () => {
   assert.deepEqual(Object.keys(LABELS.ja), Object.keys(LABELS.en));
   assert.match(render([ok(todo())], ""), /<html lang="ja">/);
