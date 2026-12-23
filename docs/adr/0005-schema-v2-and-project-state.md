@@ -89,7 +89,7 @@ setup:                          # エージェント向けの手順。人向け�
   previous/<日>/    # 前回までの結果の写し
 ```
 
-ToDo の状態・優先度・追跡先などは、`todo/<ID>.md` の先頭の欄（YAML の front matter）にだけ書く。README.md には写さない。本文には、なぜやるか・やること・済んだかの確かめ方と、点検のあとの進み具合を書く。
+ToDo の状態・優先度・役割・追跡先・担当などは、`todo/<ID>.md` の先頭の欄（YAML の front matter）にだけ書く。README.md には写さない。本文には、なぜやるか・やること・済んだかの確かめ方と、点検のあとの進み具合を書く。
 
 ```yaml
 ---
@@ -99,6 +99,7 @@ order: 2
 status: partial
 effort: small
 item: repo-protection
+role: both
 tracking: ["[#12](https://github.com/<o>/<r>/issues/12)", "ダッシュボードでの設定"]
 owner: 佐藤
 updated: 2026-12-19
@@ -107,6 +108,7 @@ updated: 2026-12-19
 
 - `status` は `todo`・`partial`・`unverified`・`risk_accepted`・`not_applicable`・`done` の 6 つ。欄の意味と書き方は、スキルの [output.md](../../agent/security-checkup/references/output.md) に書く
 - 値は、文章の言語が変わっても同じものを使う。日本語・英語のラベルは、一覧の画面で出し分ける
+- `role` は `engineer`・`admin`・`both` の 3 つ。役割の分け方と、`owner`・`tracking` をいつまでに決めるかは [ADR 0003](0003-v1-scope.md) に書く
 - 「Issue にしただけ」と「手つかず」は、状態を増やさずに `tracking` で見分ける
 - ほかに機械が読むための状態のファイル（`project.yml` のようなもの）は置かない
 
@@ -180,7 +182,7 @@ updated: 2026-12-19
 ## 今後の方向性
 
 - 組織全体の状況を見たくなったら、ToDo のファイルの先頭の欄を集める形を検討する
-- 結果の共有範囲は [#51](https://github.com/codeforjapan/code4security/issues/51)、担当を必ず決めるかは [#52](https://github.com/codeforjapan/code4security/issues/52) で決める
+- 結果の共有範囲は [#51](https://github.com/codeforjapan/code4security/issues/51) で決める
 
 ## 参考
 
