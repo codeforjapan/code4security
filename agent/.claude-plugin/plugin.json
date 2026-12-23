@@ -1,0 +1,11 @@
+{
+  "name": "code4security",
+  "version": "0.3.0",
+  "description": "自分のプロジェクトのリポジトリを AI といっしょに点検し、優先して入れる対策と担当を決める",
+  "author": {
+    "name": "Code for Japan",
+    "url": "https://github.com/codeforjapan"
+  },
+  "homepage": "https://github.com/codeforjapan/code4security/blob/main/docs/checkup-session.md",
+  "repository": "https://github.com/codeforjapan/code4security"
+}
