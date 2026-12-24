@@ -29,7 +29,7 @@
    ```sh
    gh api orgs/<org> --jq .two_factor_requirement_enabled
    ```
-   `null` が返るのは、Owner でないため見られないとき。そのときは `unknown` にして、Owner に確かめてもらう
+   `null` が返るのは、Owner でないため見られないとき。そのときは `unverified` にして、Owner に確かめてもらう
 2. `org` で Owner なら、二段階認証を使っていないメンバーを数える
    ```sh
    gh api --paginate 'orgs/<org>/members?filter=2fa_disabled' --jq '.[].login' | wc -l
@@ -45,7 +45,7 @@
 | 対応していないサービスがあるが、代わりの手当てを決めた | `done`（手当てを `evidence` に書く） |
 | 一部のサービスや一部の人だけ | `partial`。足りないものを `to_confirm` に書く |
 | 二段階認証を使っていない管理者がいる、または `org` で必須にしていない | `todo` |
-| オーナーが分からない | `unknown`。誰に確かめればよいかを `to_confirm` に書く |
+| オーナーが分からない | `unverified`。誰に確かめればよいかを `to_confirm` に書く |
 
 ## 満たす方法の例（フェーズ 3）
 

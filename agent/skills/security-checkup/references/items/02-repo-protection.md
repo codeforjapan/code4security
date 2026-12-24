@@ -52,8 +52,8 @@
 | どれかだけ満たす | `partial`。足りないものを `to_confirm` に書く |
 | ruleset もブランチ保護もない | `todo` |
 | 2 が空で、3 が 404 と `Branch not protected` を返す | `todo` |
-| 2 が空で、3 がほかの 404 を返す | 権限が足りないことがある。オーナーに Settings → Rules と Branches の画面を見てもらう。見られなければ `unknown` |
-| 403 を返す | `unknown`（権限が足りない） |
+| 2 が空で、3 がほかの 404 を返す | 権限が足りないことがある。オーナーに Settings → Rules と Branches の画面を見てもらう。見られなければ `unverified` |
+| 403 を返す | `unverified`（権限が足りない） |
 
 非公開リポジトリでは、GitHub Free だと ruleset もブランチ保護も使えない（Pro・Team 以上が要る）。そのときは `todo` にし、フェーズ 3 で、公開にできるか、プランを変えるか、リスクを受け入れるかをオーナーに選んでもらう。
 

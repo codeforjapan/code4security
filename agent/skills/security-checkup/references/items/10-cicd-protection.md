@@ -12,7 +12,7 @@
 
 ## 前提
 
-条件 `actions`（CI/CD を使っている）のときだけ。当てはまらなければ `na`。GitHub Actions 以外の CI は、オーナーに同じ観点（既定の権限、危ない書き方の検査）を聞く。
+条件 `actions`（CI/CD を使っている）のときだけ。当てはまらなければ `not_applicable`。GitHub Actions 以外の CI は、オーナーに同じ観点（既定の権限、危ない書き方の検査）を聞く。
 
 ## 済みの条件
 
@@ -36,9 +36,11 @@
 3. zizmor で調べる。手元で動かすので、動かす前に次の文面でオーナーに承認をもらう
    > 「GitHub Actions の workflow に、乗っ取られやすい書き方がないかを zizmor で調べます。workflow のファイルを読むだけで、何も変えません。動かしてよいですか？」
    ```sh
-   zizmor --offline --min-severity high .github/workflows
+   zizmor --offline .github/workflows
    ```
-   入っていなければ `uvx zizmor` で一時的に使える。入れるかはオーナーに任せる。動かせなければ、2 は `unknown` にする
+   この項目の判定に使うのは、high の指摘だけ。high でない指摘も出るのは、No.11 で `template-injection` と `dangerous-triggers` を見るため
+
+   入っていなければ `uvx zizmor` で一時的に使える。入れるかはオーナーに任せる。動かせなければ、2 は `unverified` にする
 
 ## 判定
 
@@ -48,7 +50,7 @@
 | どちらか一方だけ | `partial` |
 | 1 が `write` で、3 で high の指摘がある | `todo` |
 | 1 は確かめられたが、3 を動かせなかった | 1 が `read` なら `partial`、`write` なら `todo`。`to_confirm` に zizmor を書く |
-| 1 が 403・404 | `unknown`。オーナーに Settings → Actions → General を見てもらう |
+| 1 が 403・404 | `unverified`。オーナーに Settings → Actions → General を見てもらう |
 
 ## 満たす方法の例（フェーズ 3）
 
