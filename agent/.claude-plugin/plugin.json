@@ -1,6 +1,6 @@
 {
   "name": "code4security",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "自分のプロジェクトのリポジトリを AI といっしょに点検し、優先して入れる対策と担当を決める",
   "author": {
     "name": "Code for Japan",

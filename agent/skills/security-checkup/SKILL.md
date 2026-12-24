@@ -2,7 +2,7 @@
 name: security-checkup
 description: 自分のプロジェクトのリポジトリを AI といっしょに点検し、守るものと脅威を整理してから、Code for Security の Starter の 21 項目と照らし合わせ、優先して入れる対策を決める。「セキュリティ点検をしたい」「何から守ればいいか整理したい」「脅威モデルを作りたい」「Starter の項目を当てはめたい」「前に点検したところをもう一度点検したい」と頼まれたときに使う。点検の間は、コードも設定も変えない。
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # セキュリティ点検（守るものと脅威の整理、Starter との照らし合わせ、対策の選定）
@@ -71,7 +71,7 @@ metadata:
 
 フェーズごとの詳しい整理は、`.code4security/draft/` に下書きとして書く。中身は未対策の穴の一覧になるので、**Git の対象から外れていることを確かめるまで書かない**。
 
-1. `git check-ignore -v .code4security/README.md .code4security/draft/phase1.md .code4security/previous/x` で、`.gitignore` などに入っているかを見る。3 行とも出れば入っている。1 つでも出なければ、入っていないものとして扱う（`draft/` だけが外れていることがある）
+1. `git check-ignore .code4security/README.md .code4security/draft/phase1.md .code4security/previous/x` で、`.gitignore` などに入っているかを見る。3 行とも出れば入っている。1 つでも出なければ、入っていないものとして扱う（`draft/` だけが外れていることがある）。`-v` は付けない。`!README.md` のように、対象に戻す指定に当たった行まで出て、入っているように見える
 2. `git ls-files .code4security` で、すでにコミットされたファイルがないかを見る。あれば `.gitignore` に足しても外れないので、オーナーに伝え、どうするかが決まるまで下書きを書かない
 3. 下書きを書いてよいかをオーナーに聞く。何を書くか（守るもの、脅威、項目の状態）と、Git の対象から外れているかを添える。入っていなければ、外し方も同じ質問で選んでもらう
    - `.gitignore` に `.code4security/` を足す（チーム全員に効く。リポジトリに差分が出る）

@@ -30,7 +30,7 @@
    gh api orgs/<org> --jq .default_repository_permission
    gh api --paginate 'orgs/<org>/members?role=admin' --jq '.[].login'
    ```
-   `default_repository_permission` が `null` なら、Owner でないため見られない。`unknown` にして Owner に確かめてもらう
+   `default_repository_permission` が `null` なら、Owner でないため見られない。`unverified` にして Owner に確かめてもらう
 2. リポジトリに直接権限を持つ人を見る
    ```sh
    gh api --paginate repos/<o>/<r>/collaborators --jq '.[] | "\(.login) \(.role_name)"'
@@ -50,7 +50,7 @@
 | 1〜4 をすべて満たす（`org` でなければ 2〜4） | `done` |
 | 一部だけ満たす | `partial`。足りないものを `to_confirm` に書く |
 | 基本権限が Write 以上、または関わっていない人に書き込み以上の権限が残っている | `todo` |
-| 1 が見られず、オーナーも分からない | `unknown` |
+| 1 が見られず、オーナーも分からない | `unverified` |
 
 ## 満たす方法の例（フェーズ 3）
 
